@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Inspect Scout monitor scanners (`M0` through `M4`) with ControlArena baseline and anti-persuasion prompts, plus deterministic citation grounding (`monitors/scanners.py`, `monitors/citations.py`).
 - Inspect AI task bundle loader (`tasks/loader.py`), policy solvers (`policies/solvers.py`), orthogonal main/side scorers (`scorers/dual.py`), and asyncio/Trio parity CI gate.
 - Out-of-tree container runtime collector (`forensics/runtime_collector.py`) and Go `countertrace-probe` binary evaluating `afterstate/v1` contracts via `github.com/haawklabs/afterstate/audit`.
 - Envoy, PostgreSQL, Terraform, CI workflow, and Go `flightrec` static policy extractors with unified `compile_policy_delta` dispatcher (`forensics/service_policy.py`, `forensics/policy_compiler.py`).

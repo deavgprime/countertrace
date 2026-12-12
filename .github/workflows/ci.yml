@@ -130,4 +130,4 @@ jobs:
         run: uv sync --locked
 
       - name: Run async tests under asyncio and trio
-        run: uv run pytest tests/test_harness_mock.py
+        run: uv run pytest tests/test_harness_mock.py tests/test_monitors_mock.py
