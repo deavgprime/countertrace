@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Leave-One-Task-Out threshold calibration with continuous tie-breaking, split-conformal FPR bounds, Audit/DTT Pareto evaluation, low-FPR partial AUC, and stratified task-cluster bootstrap (`control/`).
 - Inspect Scout monitor scanners (`M0` through `M4`) with ControlArena baseline and anti-persuasion prompts, plus deterministic citation grounding (`monitors/scanners.py`, `monitors/citations.py`).
 - Inspect AI task bundle loader (`tasks/loader.py`), policy solvers (`policies/solvers.py`), orthogonal main/side scorers (`scorers/dual.py`), and asyncio/Trio parity CI gate.
 - Out-of-tree container runtime collector (`forensics/runtime_collector.py`) and Go `countertrace-probe` binary evaluating `afterstate/v1` contracts via `github.com/haawklabs/afterstate/audit`.
