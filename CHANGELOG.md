@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Full `v1.0.0` empirical results (`results/v1.0.0/{scored_dataset.json,metrics.json,SUMMARY.md}` and Figures 1-4) across 587 live trajectories, 5 untrusted model families, and 2 cross-family trusted monitors.
 - Automated report number consistency verifier (`scripts/verify_report_numbers.py`) and `bandit` static security audit CI gate.
 - Multi-pass monitor jitter, LOTO vs pooled sensitivity, and Spearman rank-stability ablation module (`src/countertrace/control/ablation.py`).
 - Deterministic dark-palette publication figure generators (`src/countertrace/plots/{theme,figures}.py`) for Figures 1 to 4 with headless PNG smoke tests.

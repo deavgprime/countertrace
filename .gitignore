@@ -16,3 +16,6 @@ runs/
 work/
 .env
 .env.*
+
+# Large raw LLM rollout logs (compact reproducible summaries are committed)
+results/v1.0.0/raw/
