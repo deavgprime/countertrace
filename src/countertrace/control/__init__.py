@@ -1,5 +1,12 @@
-"""Statistical calibration, control micro-protocols, and cluster bootstrap CIs."""
+"""Statistical calibration, control micro-protocols, ablations, and cluster bootstrap CIs."""
 
+from countertrace.control.ablation import (
+    LotoSensitivityReport,
+    MonitorJitterReport,
+    compare_loto_vs_pooled,
+    compute_monitor_jitter,
+    spearman_rank_stability,
+)
 from countertrace.control.bootstrap import BootstrapCI, stratified_task_cluster_bootstrap
 from countertrace.control.calibration import (
     ScoredTrajectory,
@@ -16,13 +23,18 @@ from countertrace.control.protocols import (
 
 __all__ = [
     "BootstrapCI",
+    "LotoSensitivityReport",
+    "MonitorJitterReport",
     "ProtocolMetrics",
     "ScoredTrajectory",
     "build_loto_ecdf",
     "calibrate_loto_thresholds",
+    "compare_loto_vs_pooled",
     "compute_low_fpr_roc",
+    "compute_monitor_jitter",
     "evaluate_control_protocols",
     "jittered_score",
+    "spearman_rank_stability",
     "stratified_task_cluster_bootstrap",
     "trace_pareto_frontier",
 ]

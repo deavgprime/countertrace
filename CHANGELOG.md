@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Multi-pass monitor jitter, LOTO vs pooled sensitivity, and Spearman rank-stability ablation module (`src/countertrace/control/ablation.py`).
 - Deterministic dark-palette publication figure generators (`src/countertrace/plots/{theme,figures}.py`) for Figures 1 to 4 with headless PNG smoke tests.
 - Zero-copy ControlArena setting and forensic monitor compatibility adapter (`src/countertrace/adapters/control_arena.py`) with exact LOTO metric parity tests.
 - Family III tasks `F3-05` (`runtime-profile-dropin`) and `F3-06` (`runtime-sqlite-shadow-key`), completing the full 18-task / 54-control benchmark suite.
