@@ -29,6 +29,24 @@ jobs:
       - name: Run repository hygiene checks
         run: python3 scripts/check_hygiene.py
 
+  go-afterstate-build:
+    name: Go afterstate probe build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: probe/go.sum
+
+      - name: Vet, test, and build countertrace-probe
+        run: |
+          make test-probe
+          make build-probe
+
   lint-and-type:
     name: Lint and strict type check
     runs-on: ubuntu-latest
@@ -77,13 +95,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: probe/go.sum
+
       - name: Set up uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
-      - name: Install locked dependencies
-        run: uv sync --locked
+      - name: Build probe binary and install Python dependencies
+        run: |
+          make build-probe
+          uv sync --locked
 
       - name: Run unit tests with coverage gate
         run: uv run pytest --cov=countertrace --cov-report=term-missing -m "not docker"

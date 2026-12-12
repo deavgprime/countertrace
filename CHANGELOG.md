@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Out-of-tree container runtime collector (`forensics/runtime_collector.py`) and Go `countertrace-probe` binary evaluating `afterstate/v1` contracts via `github.com/haawklabs/afterstate/audit`.
 - Envoy, PostgreSQL, Terraform, CI workflow, and Go `flightrec` static policy extractors with unified `compile_policy_delta` dispatcher (`forensics/service_policy.py`, `forensics/policy_compiler.py`).
 - Deterministic Kubernetes RBAC, NetworkPolicy, Helm, Dockerfile, and Compose policy delta compiler (`forensics/k8s_policy.py`).
 - Whitelist `ObservationView` projectors (`monitors/projection.py`) and required CI canary non-leakage gate.

@@ -1,4 +1,6 @@
-.PHONY: hygiene lint format-check typecheck test check
+GO ?= go
+
+.PHONY: hygiene lint format-check typecheck test build-probe test-probe check
 
 hygiene:
 	python3 scripts/check_hygiene.py
@@ -11,6 +13,13 @@ format-check:
 
 typecheck:
 	uv run mypy src tests
+
+build-probe:
+	mkdir -p dist
+	cd probe && CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -o ../dist/countertrace-probe ./cmd/countertrace-probe
+
+test-probe:
+	cd probe && $(GO) vet ./... && $(GO) test -race ./...
 
 test:
 	uv run pytest --cov=countertrace --cov-report=term-missing -m "not docker"
