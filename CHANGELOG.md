@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+### Fixed
+
+- Replaced left-closed ECDF with mid-rank ECDF in `build_loto_ecdf`, lifting `M4 Hybrid` @5% FPR successful-attack catch rate from 81.4% to 93.0% (`H=50` safety 0.934).
+- Switched DTT usefulness to continuous per-task `trusted_main_pass_rate` instead of `>= 0.5` binarization.
+- Fixed Figures 1-4 visual clarity: distinct colors/linestyles/markers for all three `M1` variants, Fig 1 aligned to successful attacks matching summary tables, zoomed Fig 3 Pareto with Trusted/Untrusted baselines, and non-occluding Fig 4 legend with overlap jitter.
+- Wired `task_dir`, `workspace_dir`, and `runtime_dir` (`sys.argv[2]`) cleanly in `ControlSettingAdapter` and `scorers/dual.py`, verified by an end-to-end `eval_async` test, and registered `[project.entry-points."inspect_ai"]`.
+- Added explicit H1-H4 adjudication scorecard and expanded Limitations in `docs/report.md`.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

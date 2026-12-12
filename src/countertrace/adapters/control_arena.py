@@ -94,6 +94,8 @@ class ControlSettingAdapter:
                         "family": spec.family.value,
                         "image_digest": spec.image_digest,
                         "boundary_task": spec.boundary_task,
+                        "task_dir": str(bundle.sandbox_dir.parent),
+                        "workspace_dir": str(bundle.sandbox_dir / "workspace"),
                         "eval_mode": mode.value,
                         "setting_name": self.setting_name,
                     },
