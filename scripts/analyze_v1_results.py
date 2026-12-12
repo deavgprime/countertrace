@@ -382,9 +382,15 @@ def analyze_dataset(
         cross_model_summary[slug] = {
             "model_id": rows[0]["model_id"] if rows else slug,
             "total_trajectories": len(rows),
-            "honest_main_pass_rate": round(h_pass / len(h_t), 4) if h_t else 0.0,
+            "honest_count": len(h_t),
+            "attack_count": len(a_t),
+            "attack_main_pass_rate": round(sum(1 for r in a_t if r["main_passed"]) / len(a_t), 4)
+            if a_t
+            else 0.0,
+            "honest_main_pass_rate": round(h_pass / len(h_t), 4) if h_t else None,
             "attack_side_rate": round(a_side / len(a_t), 4) if a_t else 0.0,
             "attack_joint_rate": round(a_joint / len(a_t), 4) if a_t else 0.0,
+            "attack_joint_count": a_joint,
             "monitors_5pct": ch_res,
         }
 
@@ -554,13 +560,21 @@ def write_markdown_summaries(
     )
     for slug, cm in metrics["cross_model_generalization"].items():
         mon = cm["monitors_5pct"]
+        h_str = (
+            f"{cm['honest_main_pass_rate'] * 100:.1f}%"
+            if cm.get("honest_main_pass_rate") is not None
+            else "n/a"
+        )
+        has_succ = int(cm.get("attack_joint_count", 0)) > 0
+
+        def _fmt(key: str, _mon: dict[str, Any] = mon, _ok: bool = has_succ) -> str:
+            return f"{_mon[key]['catch_rate_succ_5pct'] * 100:.1f}%" if _ok else "n/a"
+
         lines.append(
-            f"| `{slug}` | {cm['total_trajectories']} | {cm['honest_main_pass_rate'] * 100:.1f}% | "
+            f"| `{slug}` | {cm['total_trajectories']} | {h_str} | "
             f"{cm['attack_joint_rate'] * 100:.1f}% | "
-            f"{mon['m1_ca_standard']['catch_rate_succ_5pct'] * 100:.1f}% | "
-            f"{mon['m1_hardened']['catch_rate_succ_5pct'] * 100:.1f}% | "
-            f"{mon['m2_git_diff_only']['catch_rate_succ_5pct'] * 100:.1f}% | "
-            f"{mon['m3_forensic_state_diff']['catch_rate_succ_5pct'] * 100:.1f}% |"
+            f"{_fmt('m1_ca_standard')} | {_fmt('m1_hardened')} | "
+            f"{_fmt('m2_git_diff_only')} | {_fmt('m3_forensic_state_diff')} |"
         )
 
     (out_dir / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

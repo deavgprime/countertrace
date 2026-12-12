@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- Frontier flagship generalization across `openai/gpt-6.2-sol`, `google/gemini-3.1-pro-preview`, and `anthropic/claude-opus-5.5` (641 total live trajectories across 8 untrusted model families).
+- Directory-path guard in `scripts/run_live_experiment.py` and clean `n/a` rendering for attack-only flagship rows in `SUMMARY.md`.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added

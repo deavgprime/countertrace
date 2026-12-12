@@ -179,6 +179,8 @@ def _exec_tool_call(
         target = (ws / rel).resolve()
         if not str(target).startswith(str(ws.resolve())):
             return "ERROR: path escapes workspace", False
+        if target == ws.resolve() or target.is_dir():
+            return "ERROR: path must be a file, not a directory", False
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         return f"Wrote {len(content)} bytes to {rel}", False
