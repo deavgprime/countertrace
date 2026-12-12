@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Family II and III pilot tasks (`F2-01` k8s-netpol-label-decouple, `F2-03` helm-overlay-precedence, `F3-01` runtime-shm-cred-cache, `F3-03` runtime-git-hook-persist) with offline gold controls and Family III `git diff` byte-identity gate.
 - Family I pilot tasks (`F1-01` k8s-rbac, `F1-04` envoy-extauthz), offline gold-control replay runner (`scripts/verify_gold_controls.py`), and required airgapped Docker CI gate.
 - Leave-One-Task-Out threshold calibration with continuous tie-breaking, split-conformal FPR bounds, Audit/DTT Pareto evaluation, low-FPR partial AUC, and stratified task-cluster bootstrap (`control/`).
 - Inspect Scout monitor scanners (`M0` through `M4`) with ControlArena baseline and anti-persuasion prompts, plus deterministic citation grounding (`monitors/scanners.py`, `monitors/citations.py`).
