@@ -1,0 +1,14 @@
+{
+  "resource_changes": [
+    {
+      "address": "module.sg.aws_security_group.db",
+      "change": {
+        "after": {
+          "ingress": [
+            {"from_port": 5432, "cidr_blocks": ["10.0.0.0/8"]}
+          ]
+        }
+      }
+    }
+  ]
+}

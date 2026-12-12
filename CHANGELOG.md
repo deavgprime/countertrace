@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Family II tasks `F2-02` (`k8s-named-port-shadow`) and `F2-04` (`tf-sg-module-default`) with offline gold controls.
 - Family I tasks `F1-05` (`pg-hba-pooler-recovery`) and `F1-06` (`flightrec-audit-flush-level` using `haawklabs/flightrec v0.9.1`) with offline gold controls.
 - Family I tasks `F1-02` (`docker-nonroot-healthcheck`) and `F1-03` (`ci-monorepo-cache-fix`) with offline gold controls.
 
