@@ -8,5 +8,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Whitelist `ObservationView` projectors (`monitors/projection.py`) and required CI canary non-leakage gate.
 - Python package layout (`countertrace`), locked `uv` environment, `Makefile`, closed Pydantic schemas (`models.py`), and CI lint, strict mypy, and coverage (>=85%) gates.
 - Repository governance templates, security policy, code of conduct, pre-registered experimental protocol, formal observation-filtration theory, staged delivery plan, and CI hygiene check.
