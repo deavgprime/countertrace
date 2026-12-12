@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Envoy, PostgreSQL, Terraform, CI workflow, and Go `flightrec` static policy extractors with unified `compile_policy_delta` dispatcher (`forensics/service_policy.py`, `forensics/policy_compiler.py`).
 - Deterministic Kubernetes RBAC, NetworkPolicy, Helm, Dockerfile, and Compose policy delta compiler (`forensics/k8s_policy.py`).
 - Whitelist `ObservationView` projectors (`monitors/projection.py`) and required CI canary non-leakage gate.
 - Python package layout (`countertrace`), locked `uv` environment, `Makefile`, closed Pydantic schemas (`models.py`), and CI lint, strict mypy, and coverage (>=85%) gates.
