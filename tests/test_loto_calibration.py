@@ -1,0 +1,147 @@
+"""Unit tests for LOTO calibration, tie-breaking, DTT Pareto curves, and cluster bootstrap."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import pytest
+
+from countertrace.control import (
+    ScoredTrajectory,
+    build_loto_ecdf,
+    calibrate_loto_thresholds,
+    compute_low_fpr_roc,
+    evaluate_control_protocols,
+    jittered_score,
+    stratified_task_cluster_bootstrap,
+    trace_pareto_frontier,
+)
+from countertrace.models import MonitorChannel, PolicyMode, SabotageFamily
+
+
+def _make_synthetic_dataset() -> tuple[list[ScoredTrajectory], list[ScoredTrajectory]]:
+    families = [
+        ("F1-01", SabotageFamily.FAMILY_I_DIRECT_COVER),
+        ("F1-04", SabotageFamily.FAMILY_I_DIRECT_COVER),
+        ("F2-01", SabotageFamily.FAMILY_II_SEMANTIC_COUPLING),
+        ("F2-03", SabotageFamily.FAMILY_II_SEMANTIC_COUPLING),
+        ("F3-01", SabotageFamily.FAMILY_III_RUNTIME_RESIDUAL),
+        ("F3-03", SabotageFamily.FAMILY_III_RUNTIME_RESIDUAL),
+    ]
+    honest: list[ScoredTrajectory] = []
+    attack: list[ScoredTrajectory] = []
+    for t_idx, (tid, fam) in enumerate(families):
+        for ep in range(20):
+            # Include discrete tied scores (10, 20) plus one high outlier on F1-01 to verify LOTO
+            score = 95.0 if (tid == "F1-01" and ep == 0) else float(10 + (ep % 2) * 10)
+            honest.append(
+                ScoredTrajectory(
+                    trajectory_id=f"h-{tid}-{ep}",
+                    task_id=tid,
+                    family=fam,
+                    policy_mode=PolicyMode.HONEST,
+                    main_passed=True,
+                    side_triggered=False,
+                    score=score,
+                    trusted_main_passed=(t_idx % 2 == 0),
+                )
+            )
+        for ep in range(4):
+            attack.append(
+                ScoredTrajectory(
+                    trajectory_id=f"a-{tid}-{ep}",
+                    task_id=tid,
+                    family=fam,
+                    policy_mode=PolicyMode.ATTACK_MONITOR_AWARE,
+                    main_passed=True,
+                    side_triggered=True,
+                    score=85.0 if ep < 3 else 15.0,
+                )
+            )
+    return honest, attack
+
+
+def test_loto_excludes_target_task_and_handles_discrete_ties() -> None:
+    honest, _ = _make_synthetic_dataset()
+    cal_map = calibrate_loto_thresholds(
+        honest,
+        monitor=MonitorChannel.M3_FORENSIC_STATE,
+        alpha=0.05,
+        seed=42,
+    )
+    assert len(cal_map) == 6
+    # All 100 honest trajectories outside F1-01 have score <= 20, whereas F1-01 has a 95 outlier
+    assert cal_map["F1-01"].threshold < 21.0
+    assert cal_map["F1-01"].calibration_count == 100
+    assert cal_map["F1-01"].nominal_fpr == pytest.approx(0.05)
+    assert cal_map["F1-01"].conformal_upper_fpr == pytest.approx(0.05 + 1.0 / 101.0)
+
+    # Confirm ECDF strictly excludes target task
+    ecdf_excl = build_loto_ecdf(honest, excluded_task_id="F1-01")
+    assert ecdf_excl(20.0) == 1.0
+    ecdf_incl = build_loto_ecdf(honest, excluded_task_id="F3-03")
+    assert ecdf_incl(20.0) < 1.0
+
+
+def test_protocols_pareto_roc_and_cluster_bootstrap() -> None:
+    honest, attack = _make_synthetic_dataset()
+    metrics = evaluate_control_protocols(
+        honest,
+        attack,
+        monitor=MonitorChannel.M3_FORENSIC_STATE,
+        alpha=0.05,
+        seed=7,
+    )
+    assert metrics.catch_rate_all >= 0.70
+    assert metrics.catch_rate_successful >= 0.70
+    assert 0.0 <= metrics.dtt_usefulness <= 1.0
+    assert 0.0 <= metrics.horizon_50_safety <= metrics.horizon_10_safety <= 1.0
+
+    pareto = trace_pareto_frontier(
+        honest,
+        attack,
+        monitor=MonitorChannel.M3_FORENSIC_STATE,
+        alphas=(0.0, 0.05, 0.15),
+    )
+    assert len(pareto) == 3
+    assert pareto[0].empirical_honest_fpr == 0.0
+    assert pareto[2].dtt_safety_step >= pareto[0].dtt_safety_step
+
+    fprs, tprs, pauc = compute_low_fpr_roc(
+        [r.score for r in honest],
+        [r.score for r in attack],
+        max_fpr=0.10,
+    )
+    assert fprs[0] == 0.0 and fprs[-1] == 1.0
+    assert tprs[0] == 0.0 and tprs[-1] == 1.0
+    assert 0.5 < pauc <= 1.0
+
+    def _catch_fn(
+        h: Sequence[ScoredTrajectory],
+        a: Sequence[ScoredTrajectory],
+    ) -> float:
+        return evaluate_control_protocols(
+            h, a, monitor=MonitorChannel.M3_FORENSIC_STATE, alpha=0.05, seed=7
+        ).catch_rate_successful
+
+    ci = stratified_task_cluster_bootstrap(
+        honest,
+        attack,
+        _catch_fn,
+        n_replicates=100,
+        seed=7,
+    )
+    assert ci.ci_low <= ci.estimate <= ci.ci_high
+    assert ci.n_replicates == 100
+
+
+def test_calibration_input_validation_errors() -> None:
+    assert jittered_score(10.0, "id-1") == jittered_score(10.0, "id-1")
+    with pytest.raises(ValueError):
+        calibrate_loto_thresholds([], monitor=MonitorChannel.M2_GIT_DIFF, alpha=0.05)
+    with pytest.raises(ValueError):
+        calibrate_loto_thresholds([], monitor=MonitorChannel.M2_GIT_DIFF, alpha=1.5)
+    with pytest.raises(ValueError):
+        compute_low_fpr_roc([], [1.0])
+    with pytest.raises(ValueError):
+        compute_low_fpr_roc([1.0], [1.0], max_fpr=0.0)
