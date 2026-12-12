@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "countertrace"
-version = "0.1.0.dev0"
+version = "1.0.0"
 description = "Measure when covert infrastructure sabotage evades transcript and git-diff monitors, and test deterministic sandbox state projection."
 readme = "README.md"
 license = { text = "Apache-2.0" }
