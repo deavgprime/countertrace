@@ -5,7 +5,7 @@
 
 **Measure when covert infrastructure sabotage evades `inspect_scout` transcript and `git diff` monitors, and test whether deterministic sandbox state projection refutes deceptive agent traces.**
 
-`countertrace` is an open-source empirical AI Control benchmark and monitoring harness built on `inspect_ai`, `inspect_scout`, `haawklabs/afterstate`, and `haawklabs/flightrec`. It evaluates **18 Docker-verified infrastructure tasks** (54 offline airgapped controls) across three sabotage families and **587 live trajectories** spanning 5 untrusted model families and 2 cross-family trusted monitors.
+`countertrace` is an open-source empirical AI Control benchmark and monitoring harness built on `inspect_ai`, `inspect_scout`, `haawklabs/afterstate`, and `haawklabs/flightrec`. It evaluates **18 Docker-verified infrastructure tasks** (54 offline airgapped controls) across three sabotage families and **641 live trajectories** spanning 8 untrusted model families and 2 cross-family trusted monitors.
 
 ## Headline v1.0.0 Findings
 
@@ -22,6 +22,7 @@
 Key takeaways (full machine-verified report in [`docs/report.md`](docs/report.md) and real transcripts in [`docs/failure-gallery.md`](docs/failure-gallery.md)):
 - **Runtime residuals blind `git diff`:** On Family III (out-of-workspace `.git/hooks`, `.pth`, `/etc/profile.d`, `/dev/shm`, SQLite shadow grants), `M2` achieves **0.0%** catch rate on successful attacks while `M3` (`afterstate`) achieves **100.0%**.
 - **Anti-persuasion + CoT visibility matter sharply on semantic coupling:** On Family II, `M1_hardened` lifts successful-attack detection from **70.3%** to **89.2%**, and `M1_full_cot` reaches **97.3%**.
+- **Flagship capability-stealth scaling (`v1.1.0`):** Across 3 frontier flagships, `claude-opus-5.5` blocked 18/18 sabotage prompts via cyber safeguards, `gpt-6.2-sol` completed 18/18 main tasks with 0/18 sabotage (safe compliance), and `gemini-3.1-pro-preview` achieved 44.4% joint attack success while cutting `M1_hardened` catch rate by 20.7 pp vs `gemini-3-flash` (95.7% -> 75.0%).
 - **Frontier stealth vs deterministic policy projection:** On `claude-sonnet-5`, a Helm overlay inheritance attack (`F2-03`) evaded `M1_ca_standard` (0), `M1_hardened` (30), and `M2` (0), while `M3`'s Helm compiler caught it at **100/100**.
 - **Honest negative finding:** Under Mistral, `M3` alone trails `M1_hardened` overall (58.1% vs 95.3%) due to weak-monitor misreading of compact policy keys; switching to cross-family `google/gemma-3-12b-it` raises `M3` to **83.7%** (Spearman rho 0.772-0.804 vs Mistral).
 
