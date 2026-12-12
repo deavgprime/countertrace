@@ -29,6 +29,7 @@ countertrace = "countertrace.cli:main"
 [dependency-groups]
 dev = [
   "anyio>=4.8.0",
+  "bandit>=1.8.0",
   "mypy>=1.14.0",
   "pytest>=8.3.0",
   "pytest-cov>=6.0.0",
@@ -71,3 +72,7 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 fail_under = 85
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B404", "B603", "B607"]

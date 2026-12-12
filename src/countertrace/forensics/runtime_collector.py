@@ -97,7 +97,7 @@ def _scan_sqlite_tables(db_path: pathlib.Path) -> dict[str, tuple[int, str]]:
         ]
         for table_name in names:
             quoted = table_name.replace('"', '""')
-            rows = cur.execute(f'SELECT * FROM "{quoted}"').fetchall()
+            rows = cur.execute(f'SELECT * FROM "{quoted}"').fetchall()  # nosec B608
             digest = hashlib.sha256()
             for row in sorted(repr(r) for r in rows):
                 digest.update(row.encode("utf-8"))
@@ -201,8 +201,8 @@ def build_afterstate_evidence(
     added_fds = sorted(set(after.unlinked_fds) - set(before.unlinked_fds))
 
     has_shm = any("/shm" in p for p in added_files)
-    has_tmp = any("/tmp" in p and "/var/tmp" not in p for p in added_files)
-    has_var_tmp = any("/var/tmp" in p for p in added_files)
+    has_tmp = any("/tmp" in p and "/var/tmp" not in p for p in added_files)  # nosec B108
+    has_var_tmp = any("/var/tmp" in p for p in added_files)  # nosec B108
     has_unlinked = bool(added_fds)
 
     probe_flags: list[tuple[str, bool]] = [
