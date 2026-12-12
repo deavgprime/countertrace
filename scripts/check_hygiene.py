@@ -14,9 +14,7 @@ FORBIDDEN_FILENAMES = {
     ".DS_Store",
 }
 
-FORBIDDEN_PREFIXES = (
-    "probe_",
-)
+FORBIDDEN_PREFIXES = ("probe_",)
 
 FORBIDDEN_DIRS = {
     ".claude",
@@ -24,9 +22,7 @@ FORBIDDEN_DIRS = {
     "scratch",
 }
 
-PRIVATE_PATH_PATTERN = re.compile(
-    r"(/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+/)"
-)
+PRIVATE_PATH_PATTERN = re.compile(r"(/Users/[A-Za-z0-9_.-]+|/home/[A-Za-z0-9_.-]+/)")
 UNLINKED_TODO_PATTERN = re.compile(r"\b(?:TODO|FIXME)\b(?!\s*\(#\d+\))")
 DASH_CHARS = ("\u2013", "\u2014")
 TEXT_SUFFIXES = {
@@ -95,9 +91,7 @@ def check_repo() -> list[str]:
                 if PRIVATE_PATH_PATTERN.search(line):
                     errors.append(f"{rel_str}:{lineno}: private local filesystem path detected")
                 if UNLINKED_TODO_PATTERN.search(line):
-                    errors.append(
-                        f"{rel_str}:{lineno}: unlinked TODO/FIXME (link as TODO(#N))"
-                    )
+                    errors.append(f"{rel_str}:{lineno}: unlinked TODO/FIXME (link as TODO(#N))")
 
     return errors
 

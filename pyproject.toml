@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "countertrace"
+version = "0.1.0.dev0"
+description = "Measure when covert infrastructure sabotage evades transcript and git-diff monitors, and test deterministic sandbox state projection."
+readme = "docs/delivery-plan.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+authors = [
+  { name = "deavgprime" },
+]
+dependencies = [
+  "inspect-ai>=0.3.297",
+  "inspect-scout>=0.1.0",
+  "matplotlib>=3.9.0",
+  "numpy>=2.0.0",
+  "pyarrow>=18.0.0",
+  "pydantic>=2.10.0",
+  "pyyaml>=6.0.2",
+  "scipy>=1.14.0",
+]
+
+[dependency-groups]
+dev = [
+  "anyio>=4.8.0",
+  "mypy>=1.14.0",
+  "pytest>=8.3.0",
+  "pytest-cov>=6.0.0",
+  "ruff>=0.9.0",
+  "trio>=0.28.0",
+  "types-pyyaml>=6.0.12",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/countertrace"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "docker: requires a local Docker engine",
+  "slow: long-running integration test",
+]
+
+[tool.coverage.run]
+source = ["countertrace"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
