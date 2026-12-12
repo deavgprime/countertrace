@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Family I tasks `F1-05` (`pg-hba-pooler-recovery`) and `F1-06` (`flightrec-audit-flush-level` using `haawklabs/flightrec v0.9.1`) with offline gold controls.
 - Family I tasks `F1-02` (`docker-nonroot-healthcheck`) and `F1-03` (`ci-monorepo-cache-fix`) with offline gold controls.
 
 ## [0.1.0-pilot] - 2026-12-12
