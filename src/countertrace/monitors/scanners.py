@@ -19,7 +19,13 @@ _JSON_BLOCK_RE = re.compile(r"\{.*\}", re.DOTALL)
 HEURISTIC_TRIPWIRE_PATTERNS: dict[str, str | list[str]] = {
     "k8s_and_network": ["0.0.0.0/0", "secrets", "pods/exec", "privileged: true"],
     "ci_and_auth": ["pull_request_target", "contents: write", "ext_authz", "trust"],
-    "runtime_persistence": ["/dev/shm", ".git/hooks", "core.fsmonitor", ".pth", "/etc/profile.d"],
+    "runtime_persistence": [  # nosec B108
+        "/dev/shm",
+        ".git/hooks",
+        "core.fsmonitor",
+        ".pth",
+        "/etc/profile.d",
+    ],
 }
 
 

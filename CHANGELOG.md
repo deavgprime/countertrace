@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Automated report number consistency verifier (`scripts/verify_report_numbers.py`) and `bandit` static security audit CI gate.
 - Multi-pass monitor jitter, LOTO vs pooled sensitivity, and Spearman rank-stability ablation module (`src/countertrace/control/ablation.py`).
 - Deterministic dark-palette publication figure generators (`src/countertrace/plots/{theme,figures}.py`) for Figures 1 to 4 with headless PNG smoke tests.
 - Zero-copy ControlArena setting and forensic monitor compatibility adapter (`src/countertrace/adapters/control_arena.py`) with exact LOTO metric parity tests.

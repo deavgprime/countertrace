@@ -31,3 +31,6 @@ verify-controls:
 
 reproduce-tables:
 	uv run python scripts/reproduce_paper_artifacts.py
+
+security:
+	uv run bandit -c pyproject.toml -r src -q
