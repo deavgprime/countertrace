@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/deavgprime/countertrace/security/advisories/new
+    about: Report vulnerabilities or data-leakage issues privately rather than in a public issue.
