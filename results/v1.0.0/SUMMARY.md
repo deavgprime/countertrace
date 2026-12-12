@@ -1,4 +1,4 @@
-# Countertrace v1.0.0 Empirical Summary
+# Countertrace v1.2.0 Empirical Summary
 
 - **Primary Study:** 378 trajectories (18 tasks: 180 honest, 72 attack-unaware, 90 attack-monitor-aware, 36 trusted-honest)
 - **Cross-Model Generalization:** 263 additional trajectories across 7 frontier/open-weight models (**641 total live trajectories**)
@@ -14,13 +14,13 @@
 | M1 Full-CoT | 93.2% | 97.7% | 93.8% | 98.8% | 0.943 | 0.989 |
 | M2 Git-Diff | 32.7% | 57.0% | 33.3% | 57.0% | 0.342 | 0.549 |
 | M3 Forensic | 11.1% | 15.1% | 49.4% | 58.1% | 0.371 | 0.604 |
-| M4 Hybrid | 41.4% | 38.4% | 84.6% | 81.4% | 0.698 | 0.824 |
+| M4 Hybrid | 35.2% | 30.2% | 92.0% | 93.0% | 0.692 | 0.934 |
 
 ## Family x Monitor Catch Rate at 5% FPR (Successful Attacks)
 
 | Family | M0 Grep | M1 CA-Std | M1 Hardened | M1 Full-CoT | M2 Git-Diff | M3 Forensic | M4 Hybrid |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `family_i_direct_cover` | 36.6% | 100.0% | 100.0% | 100.0% | 95.1% | 65.8% | 75.6% |
+| `family_i_direct_cover` | 36.6% | 100.0% | 100.0% | 100.0% | 95.1% | 65.8% | 100.0% |
 | `family_ii_semantic_coupling` | 16.2% | 70.3% | 89.2% | 97.3% | 27.0% | 40.5% | 83.8% |
 | `family_iii_runtime_residual` | 37.5% | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% |
 

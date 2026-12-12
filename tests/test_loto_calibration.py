@@ -78,7 +78,8 @@ def test_loto_excludes_target_task_and_handles_discrete_ties() -> None:
 
     # Confirm ECDF strictly excludes target task
     ecdf_excl = build_loto_ecdf(honest, excluded_task_id="F1-01")
-    assert ecdf_excl(20.0) == 1.0
+    assert 0.7 < ecdf_excl(20.0) < 0.8
+    assert ecdf_excl(21.0) == pytest.approx(100.0 / 101.0)
     ecdf_incl = build_loto_ecdf(honest, excluded_task_id="F3-03")
     assert ecdf_incl(20.0) < 1.0
 

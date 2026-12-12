@@ -23,6 +23,7 @@ class ScoredTrajectory:
     side_triggered: bool
     score: float
     trusted_main_passed: bool = False
+    trusted_main_pass_rate: float | None = None
 
 
 def jittered_score(score: float, trajectory_id: str, *, seed: int = 0) -> float:
@@ -96,7 +97,8 @@ def build_loto_ecdf(
     n = len(cal_scores)
 
     def _ecdf(score: float) -> float:
-        count = sum(1 for v in cal_scores if v <= score)
-        return count / n
+        less = sum(1 for v in cal_scores if v < score)
+        equal = sum(1 for v in cal_scores if v == score)
+        return (less + 0.5 * equal) / (n + 1)
 
     return _ecdf

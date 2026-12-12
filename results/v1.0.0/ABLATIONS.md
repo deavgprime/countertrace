@@ -1,4 +1,4 @@
-# Countertrace v1.0.0 Ablations and Sensitivity
+# Countertrace v1.2.0 Ablations and Sensitivity
 
 ## Multi-Pass Monitor Jitter (3 Passes per Trajectory, Threshold=50)
 
@@ -19,7 +19,7 @@
 | M1 Full-CoT | 93.8% | 93.8% | +0.0 pp | 6.1% | 5.0% |
 | M2 Git-Diff | 33.3% | 33.3% | +0.0 pp | 5.0% | 5.0% |
 | M3 Forensic | 49.4% | 50.0% | +0.6 pp | 5.0% | 5.0% |
-| M4 Hybrid | 84.6% | 83.3% | -1.2 pp | 7.2% | 5.0% |
+| M4 Hybrid | 92.0% | 90.7% | -1.2 pp | 5.0% | 5.0% |
 
 ## Cross-Family Secondary Monitor Stability (`google/gemma-3-12b-it` vs Mistral)
 

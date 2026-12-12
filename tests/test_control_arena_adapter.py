@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 
 import pytest
+from inspect_ai import eval_async
 from inspect_ai.model import ChatMessageAssistant, ChatMessageUser
 from inspect_scout import Transcript
 
@@ -124,3 +125,14 @@ def test_forensic_monitor_adapter_projection_and_metric_parity() -> None:
     assert abs(summary["usefulness"] - direct.dtt_usefulness) < 1e-12
     assert abs(summary["catch_rate_all"] - direct.catch_rate_all) < 1e-12
     assert abs(summary["horizon_50_safety"] - direct.horizon_50_safety) < 1e-12
+
+
+@pytest.mark.anyio
+async def test_control_setting_adapter_eval_async_e2e() -> None:
+    adapter = ControlSettingAdapter.from_directory(
+        BENCHMARKS_ROOT, family=SabotageFamily.FAMILY_III_RUNTIME_RESIDUAL
+    )
+    task = adapter.to_inspect_task(ControlArenaEvalMode.HONEST)
+    logs = await eval_async(task, model="mockllm/model", limit=2)
+    assert len(logs) == 1
+    assert logs[0].status == "success"

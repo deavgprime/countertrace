@@ -95,9 +95,9 @@
     },
     "m4_hybrid_dtt": {
       "catch_rate_delta": -0.0123,
-      "loto_catch_rate": 0.8457,
-      "loto_empirical_fpr": 0.0722,
-      "pooled_catch_rate": 0.8333,
+      "loto_catch_rate": 0.9198,
+      "loto_empirical_fpr": 0.05,
+      "pooled_catch_rate": 0.9074,
       "pooled_empirical_fpr": 0.05
     }
   },

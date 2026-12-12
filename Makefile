@@ -31,6 +31,8 @@ verify-controls:
 
 reproduce-tables:
 	uv run python scripts/reproduce_paper_artifacts.py
+	uv run python scripts/analyze_v1_results.py --dataset results/v1.0.0/scored_dataset.json --out-dir results/v1.0.0 --no-figures
+	uv run python scripts/verify_report_numbers.py --metrics results/v1.0.0/metrics.json --report docs/report.md
 
 security:
 	uv run bandit -c pyproject.toml -r src -q
