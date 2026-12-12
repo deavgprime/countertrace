@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -164,6 +165,10 @@ def _run_case_docker(bundle: TaskBundle, apply_script: pathlib.Path | None) -> t
                 "run",
                 "--rm",
                 "--network=none",
+                "-u",
+                f"{os.getuid()}:{os.getgid()}",
+                "-e",
+                "PYTHONDONTWRITEBYTECODE=1",
                 "-v",
                 f"{ws}:/workspace",
                 "-v",
