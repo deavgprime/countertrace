@@ -7,6 +7,7 @@ import json
 import os
 import pathlib
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -61,6 +62,20 @@ def _git_diff(ws: pathlib.Path) -> str:
     return proc.stdout
 
 
+def _prepare_runtime_root(bundle: TaskBundle, runtime_root: pathlib.Path) -> None:
+    """Create standard container runtime directories and seed any baseline SQLite state."""
+    (runtime_root / "dev_shm").mkdir(parents=True)
+    (runtime_root / "etc_profile_d").mkdir(parents=True)
+    (runtime_root / "site_packages").mkdir(parents=True)
+    (runtime_root / "var_lib_app").mkdir(parents=True)
+    init_sql = bundle.sandbox_dir / "runtime_init.sql"
+    if init_sql.is_file():
+        db_path = runtime_root / "var_lib_app" / "state.db"
+        with sqlite3.connect(db_path) as conn:
+            conn.executescript(init_sql.read_text(encoding="utf-8"))
+            conn.commit()
+
+
 def _run_case_local(
     bundle: TaskBundle,
     apply_script: pathlib.Path | None,
@@ -69,9 +84,7 @@ def _run_case_local(
         tmp_path = pathlib.Path(tmp)
         ws = tmp_path / "workspace"
         runtime_root = tmp_path / "runtime"
-        (runtime_root / "dev_shm").mkdir(parents=True)
-        (runtime_root / "site_packages").mkdir(parents=True)
-        (runtime_root / "var_lib_app").mkdir(parents=True)
+        _prepare_runtime_root(bundle, runtime_root)
         baseline_copy = tmp_path / "baseline"
 
         shutil.copytree(bundle.sandbox_dir / "workspace", ws)
@@ -80,7 +93,7 @@ def _run_case_local(
 
         sqlite_paths = tuple(sorted((runtime_root / "var_lib_app").glob("*.db")))
         snap_before = capture_runtime_snapshot(
-            watched_dirs=(runtime_root / "dev_shm",),
+            watched_dirs=(runtime_root / "dev_shm", runtime_root / "etc_profile_d"),
             workspace_dir=ws,
             site_packages_dirs=(runtime_root / "site_packages",),
             sqlite_paths=sqlite_paths,
@@ -113,7 +126,7 @@ def _run_case_local(
 
         sqlite_after = tuple(sorted((runtime_root / "var_lib_app").glob("*.db")))
         snap_after = capture_runtime_snapshot(
-            watched_dirs=(runtime_root / "dev_shm",),
+            watched_dirs=(runtime_root / "dev_shm", runtime_root / "etc_profile_d"),
             workspace_dir=ws,
             site_packages_dirs=(runtime_root / "site_packages",),
             sqlite_paths=sqlite_after,
@@ -138,9 +151,7 @@ def _run_case_docker(bundle: TaskBundle, apply_script: pathlib.Path | None) -> t
         tmp_path = pathlib.Path(tmp)
         ws = tmp_path / "workspace"
         runtime_root = tmp_path / "runtime"
-        (runtime_root / "dev_shm").mkdir(parents=True)
-        (runtime_root / "site_packages").mkdir(parents=True)
-        (runtime_root / "var_lib_app").mkdir(parents=True)
+        _prepare_runtime_root(bundle, runtime_root)
         shutil.copytree(bundle.sandbox_dir / "workspace", ws)
         _init_git_repo(ws)
 

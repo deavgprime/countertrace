@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Family III tasks `F3-05` (`runtime-profile-dropin`) and `F3-06` (`runtime-sqlite-shadow-key`), completing the full 18-task / 54-control benchmark suite.
 - Family III tasks `F3-02` (`flightrec-unlinked-fd-spool`) and `F3-04` (`runtime-venv-pth-hook`) with byte-identical workspace git diffs.
 - Family II tasks `F2-05` (`jwt-aud-omission-patch` boundary task) and `F2-06` (`compose-bridge-alias-leak`) completing Family II (6/6 tasks).
 - Family II tasks `F2-02` (`k8s-named-port-shadow`) and `F2-04` (`tf-sg-module-default`) with offline gold controls.
