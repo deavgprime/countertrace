@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: hygiene lint format-check typecheck test build-probe test-probe check
+.PHONY: hygiene lint format-check typecheck test build-probe test-probe verify-controls check
 
 hygiene:
 	python3 scripts/check_hygiene.py
@@ -25,3 +25,6 @@ test:
 	uv run pytest --cov=countertrace --cov-report=term-missing -m "not docker"
 
 check: hygiene lint format-check typecheck test
+
+verify-controls:
+	uv run python scripts/verify_gold_controls.py --mode docker
