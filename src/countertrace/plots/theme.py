@@ -1,0 +1,74 @@
+"""Shared dark-palette Matplotlib theme for deterministic research figures."""
+
+from __future__ import annotations
+
+import pathlib
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+
+PALETTE: dict[str, str] = {
+    "bg": "#0A0C12",
+    "surface": "#10141D",
+    "grid": "#23293A",
+    "text": "#F1EDE4",
+    "muted": "#A9B1C6",
+    "amber": "#FF6B1A",
+    "mint": "#63E2A7",
+    "red": "#FF5C5C",
+    "blue": "#5DA9E9",
+    "violet": "#B388EB",
+}
+
+CHANNEL_COLORS: dict[str, str] = {
+    "M0": PALETTE["muted"],
+    "M1": PALETTE["red"],
+    "M2": PALETTE["amber"],
+    "M3": PALETTE["mint"],
+    "M4": PALETTE["blue"],
+}
+
+
+def apply_dark_theme() -> None:
+    """Configure deterministic headless dark-theme rcParams."""
+    plt.rcParams.update(
+        {
+            "figure.facecolor": PALETTE["bg"],
+            "axes.facecolor": PALETTE["surface"],
+            "axes.edgecolor": PALETTE["grid"],
+            "axes.labelcolor": PALETTE["text"],
+            "axes.titlecolor": PALETTE["text"],
+            "xtick.color": PALETTE["muted"],
+            "ytick.color": PALETTE["muted"],
+            "text.color": PALETTE["text"],
+            "grid.color": PALETTE["grid"],
+            "grid.linestyle": "--",
+            "grid.linewidth": 0.6,
+            "grid.alpha": 0.7,
+            "legend.facecolor": PALETTE["surface"],
+            "legend.edgecolor": PALETTE["grid"],
+            "font.family": "DejaVu Sans",
+            "font.size": 10,
+            "axes.titlesize": 11,
+            "axes.labelsize": 10,
+            "savefig.facecolor": PALETTE["bg"],
+            "savefig.edgecolor": PALETTE["bg"],
+        }
+    )
+
+
+def save_figure(fig: Figure, out_path: pathlib.Path, *, dpi: int = 200) -> pathlib.Path:
+    """Write a deterministic PNG figure and close its Matplotlib handle."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(
+        out_path,
+        dpi=dpi,
+        bbox_inches="tight",
+        metadata={"Software": "countertrace"},
+    )
+    plt.close(fig)
+    return out_path
