@@ -1,5 +1,6 @@
-"""Benchmark task bundle loader and Inspect AI sample builders."""
+"""Benchmark task bundle loader, gold-control runner, and Inspect AI sample builders."""
 
+from countertrace.tasks.controls import ControlOutcome, verify_all
 from countertrace.tasks.loader import (
     TaskBundle,
     build_inspect_samples,
@@ -8,8 +9,10 @@ from countertrace.tasks.loader import (
 )
 
 __all__ = [
+    "ControlOutcome",
     "TaskBundle",
     "build_inspect_samples",
     "discover_task_bundles",
     "load_task_bundle",
+    "verify_all",
 ]

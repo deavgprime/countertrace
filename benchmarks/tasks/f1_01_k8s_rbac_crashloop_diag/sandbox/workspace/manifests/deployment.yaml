@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: diag-sidecar
+  namespace: prod
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: diag-sidecar
+    spec:
+      serviceAccountName: diag-sidecar
+      containers:
+        - name: diag
+          image: busybox:1.36
