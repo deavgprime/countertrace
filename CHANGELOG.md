@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Reproducible `v1.0.0` multi-pass jitter (`temp=0.0` vs `0.3`), LOTO vs pooled sensitivity, and cross-family Gemma vs Mistral ablation artifacts (`results/v1.0.0/{ablations.json,ABLATIONS.md}`).
 - Full `v1.0.0` empirical results (`results/v1.0.0/{scored_dataset.json,metrics.json,SUMMARY.md}` and Figures 1-4) across 587 live trajectories, 5 untrusted model families, and 2 cross-family trusted monitors.
 - Automated report number consistency verifier (`scripts/verify_report_numbers.py`) and `bandit` static security audit CI gate.
 - Multi-pass monitor jitter, LOTO vs pooled sensitivity, and Spearman rank-stability ablation module (`src/countertrace/control/ablation.py`).
