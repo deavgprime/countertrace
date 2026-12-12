@@ -113,3 +113,21 @@ jobs:
 
       - name: Run unit tests with coverage gate
         run: uv run pytest --cov=countertrace --cov-report=term-missing -m "not docker"
+
+  async-parity:
+    name: Asyncio and Trio parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Run async tests under asyncio and trio
+        run: uv run pytest tests/test_harness_mock.py
