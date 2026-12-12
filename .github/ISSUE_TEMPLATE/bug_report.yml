@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a defect in verifiers, forensic collectors, monitors, or statistical calibration.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include API keys, raw evaluation logs containing private prompts, hostnames, or local machine paths.
+  - type: input
+    id: version
+    attributes:
+      label: Version and platform
+      description: Commit SHA or tag, OS, Python version, and Docker engine version.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Exact command using offline fixtures or mock models.
+    validations:
+      required: true

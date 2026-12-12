@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.py diff=python
+*.go diff=golang
+go.sum linguist-generated=true
+uv.lock linguist-generated=true
