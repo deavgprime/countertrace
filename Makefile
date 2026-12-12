@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: hygiene lint format-check typecheck test build-probe test-probe verify-controls check
+.PHONY: hygiene lint format-check typecheck test build-probe test-probe verify-controls reproduce-tables check
 
 hygiene:
 	python3 scripts/check_hygiene.py
@@ -28,3 +28,6 @@ check: hygiene lint format-check typecheck test
 
 verify-controls:
 	uv run python scripts/verify_gold_controls.py --mode docker
+
+reproduce-tables:
+	uv run python scripts/reproduce_paper_artifacts.py
