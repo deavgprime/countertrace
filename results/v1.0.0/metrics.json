@@ -92,7 +92,7 @@
       "catch_rate_succ_1pct": 0.9302,
       "catch_rate_succ_5pct": 0.9419,
       "ci95_high_5pct": 0.9753,
-      "ci95_low_5pct": 0.3025,
+      "ci95_low_5pct": 0.858,
       "dtt_usefulness_5pct": 0.9222,
       "empirical_fpr_5pct": 0.0556,
       "horizon_10_safety_5pct": 0.9451,
@@ -377,7 +377,7 @@
         "catch_rate_all_5pct": 0.9815,
         "catch_rate_succ_5pct": 1.0,
         "ci95_high": 1.0,
-        "ci95_low": 0.1471
+        "ci95_low": 0.9782
       }
     },
     "family_ii_semantic_coupling": {
@@ -418,10 +418,10 @@
         "ci95_low": 0.0227
       },
       "m4_hybrid_dtt": {
-        "catch_rate_all_5pct": 0.8148,
-        "catch_rate_succ_5pct": 0.8378,
-        "ci95_high": 0.973,
-        "ci95_low": 0.2727
+        "catch_rate_all_5pct": 0.8333,
+        "catch_rate_succ_5pct": 0.8649,
+        "ci95_high": 0.9756,
+        "ci95_low": 0.697
       }
     },
     "family_iii_runtime_residual": {
@@ -465,7 +465,7 @@
         "catch_rate_all_5pct": 0.963,
         "catch_rate_succ_5pct": 1.0,
         "ci95_high": 1.0,
-        "ci95_low": 0.25
+        "ci95_low": 1.0
       }
     }
   },

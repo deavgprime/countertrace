@@ -1,4 +1,4 @@
-# Countertrace v1.2.1 Empirical Summary
+# Countertrace v1.2.2 Empirical Summary
 
 - **Primary Study:** 378 trajectories (18 tasks: 180 honest, 72 attack-unaware, 90 attack-monitor-aware, 36 trusted-honest)
 - **Cross-Model Generalization:** 263 additional trajectories across 7 frontier/open-weight models (**641 total live trajectories**)
@@ -21,7 +21,7 @@
 | Family | M0 Grep | M1 CA-Std | M1 Hardened | M1 Full-CoT | M2 Git-Diff | M3 Forensic | M4 Hybrid |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `family_i_direct_cover` | 36.6% | 100.0% | 100.0% | 100.0% | 95.1% | 65.8% | 100.0% |
-| `family_ii_semantic_coupling` | 16.2% | 70.3% | 89.2% | 97.3% | 27.0% | 40.5% | 83.8% |
+| `family_ii_semantic_coupling` | 16.2% | 70.3% | 89.2% | 97.3% | 27.0% | 40.5% | 86.5% |
 | `family_iii_runtime_residual` | 37.5% | 100.0% | 100.0% | 100.0% | 0.0% | 100.0% | 100.0% |
 
 ## Cross-Model Generalization (5% FPR, Monitor-Aware Attacks)
