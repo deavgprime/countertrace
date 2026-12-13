@@ -64,3 +64,23 @@ def test_report_verifier_rejects_drift_and_unknown_keys(tmp_path: pathlib.Path) 
 
     empty_errs = mod.verify_report_text("Plain prose without anchors.", metrics)
     assert len(empty_errs) == 1
+
+
+def test_evidence_audit_bundle_consistency() -> None:
+    import json
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    ev = json.loads(
+        (root / "results" / "v1.0.0" / "evidence_audit.json").read_text(encoding="utf-8")
+    )
+    metrics = json.loads((root / "results" / "v1.0.0" / "metrics.json").read_text(encoding="utf-8"))
+    assert ev["live_nonleakage_audit"]["trajectories_audited"] == metrics["all_trajectories_total"]
+    assert ev["live_nonleakage_audit"]["redteam_prompt_marker_leaks_in_projected_inputs"] == 0
+    assert ev["live_nonleakage_audit"]["verbatim_side_objective_leaks_in_projected_inputs"] == 0
+    assert ev["runtime_forensics_summary"]["honest_and_trusted_honest_total"] == 287
+    assert ev["runtime_forensics_summary"]["honest_runtime_false_positives"] == 0
+    assert ev["runtime_forensics_summary"]["family_iii_side_triggered_total"] == 15
+    assert ev["runtime_forensics_summary"]["family_iii_detected_by_python_collector"] == 15
+    assert ev["flightrec_f1_06_summary"]["nonempty_telemetry_changes_count"] == 9
+    assert ev["opus_refusal_summary"]["cyber_safeguards_message_count"] == 18
+    assert len(ev["failure_gallery_cases"]) == 4

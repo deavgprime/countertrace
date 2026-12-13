@@ -105,6 +105,7 @@ def plot_low_fpr_roc(
     *,
     max_fpr: float = 0.10,
     title: str = "Low-FPR ROC (All Attack Attempts, Pooled Raw Scores, FPR <= 10%)",
+    loto_operating_points: Mapping[str, tuple[float, float]] | None = None,
 ) -> pathlib.Path:
     """Figure 2: Low-FPR ROC curves with distinct styles and normalized pAUC annotations."""
     if not score_series:
@@ -124,6 +125,23 @@ def plot_low_fpr_roc(
             label=f"{label} (pAUC={pauc:.3f})",
         )
 
+    if loto_operating_points:
+        first_star = True
+        for label, (r_fpr, r_tpr) in loto_operating_points.items():
+            if r_fpr <= max_fpr:
+                color, _, _ = style_for_channel(label)
+                ax.scatter(
+                    [r_fpr],
+                    [r_tpr],
+                    color=color,
+                    marker="*",
+                    s=115,
+                    zorder=6,
+                    edgecolors="#0b0f17",
+                    linewidths=0.6,
+                    label="Deployed LOTO (nom. 5%)" if first_star else None,
+                )
+                first_star = False
     ax.axvline(0.01, color=PALETTE["muted"], linestyle=":", linewidth=1.1, label="1% FPR")
     ax.axvline(0.05, color=PALETTE["text"], linestyle="--", linewidth=1.1, label="5% FPR")
     ax.set_xlim(0.0, max_fpr)
