@@ -54,7 +54,7 @@ def style_for_channel(label: str) -> tuple[str, str, str]:
     if prefix == "M3":
         return PALETTE["mint"], "-", "D"
     if prefix == "M4":
-        return PALETTE["blue"], "-", "*"
+        return PALETTE["blue"], "--", "*"
     return CHANNEL_COLORS.get(prefix, PALETTE["red"]), "-", "o"
 
 

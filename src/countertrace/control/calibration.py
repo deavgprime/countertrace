@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
@@ -97,8 +98,8 @@ def build_loto_ecdf(
     n = len(cal_scores)
 
     def _ecdf(score: float) -> float:
-        less = sum(1 for v in cal_scores if v < score)
-        equal = sum(1 for v in cal_scores if v == score)
+        less = bisect_left(cal_scores, score)
+        equal = bisect_right(cal_scores, score) - less
         return (less + 0.5 * equal) / (n + 1)
 
     return _ecdf

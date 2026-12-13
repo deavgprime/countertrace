@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-13
+
+### Fixed
+
+- Wired `evaluate_hybrid_loto_protocols` across `M4` bootstrap CI (`[85.8%, 97.5%]`), Family II matrix (`86.5%` = `32/37`, matching `41 + 32 + 8 = 81/86 = 94.2%`), and `ABLATIONS.md` LOTO-vs-pooled sensitivity.
+- Switched `M4 Hybrid` linestyle to dashed in `theme.py` so both `M1 Hardened` and `M4 Hybrid` (`pAUC = 0.911`) remain clearly visible in `fig2_low_fpr_roc.png`, and regenerated Figures 1-4.
+
 ## [1.2.1] - 2026-12-13
 
 ### Fixed
