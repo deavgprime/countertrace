@@ -26,11 +26,21 @@ class ScoredTrajectory:
     trusted_main_passed: bool = False
     trusted_main_pass_rate: float | None = None
     origin_task_id: str | None = None
+    origin_trajectory_id: str | None = None
 
     @property
     def effective_origin_task_id(self) -> str:
         """Original benchmark task identifier used for strict LOTO fold exclusion."""
         return self.origin_task_id if self.origin_task_id is not None else self.task_id
+
+    @property
+    def effective_origin_trajectory_id(self) -> str:
+        """Original observation identifier, keeping tie variates fixed during resampling."""
+        return (
+            self.origin_trajectory_id
+            if self.origin_trajectory_id is not None
+            else self.trajectory_id
+        )
 
 
 def jittered_score(score: float, trajectory_id: str, *, seed: int = 0) -> float:
@@ -61,7 +71,11 @@ def calibrate_loto_thresholds(
     alpha: float,
     seed: int = 0,
 ) -> dict[str, CalibrationResult]:
-    """Fit Leave-One-Task-Out threshold tau_{k,alpha}^{(-i)} keyed by effective_origin_task_id."""
+    """Fit LOTO thresholds keyed by original task.
+
+    The reported conformal reference bound assumes exchangeable calibration and
+    evaluation observations. Heterogeneous held-out tasks need not satisfy this.
+    """
     if not 0.0 < alpha < 1.0:
         raise ValueError(f"alpha must lie strictly in (0, 1), got {alpha}")
     origin_ids = sorted({row.effective_origin_task_id for row in honest_rows})
@@ -73,7 +87,7 @@ def calibrate_loto_thresholds(
     results: dict[str, CalibrationResult] = {}
     for excluded_origin in origin_ids:
         cal_vals = [
-            jittered_score(r.score, r.trajectory_id, seed=seed)
+            jittered_score(r.score, r.effective_origin_trajectory_id, seed=seed)
             for r in honest_rows
             if r.effective_origin_task_id != excluded_origin
         ]

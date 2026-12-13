@@ -27,7 +27,6 @@ from inspect_ai.model import (
     get_model,
 )
 from inspect_ai.tool import ToolCall, ToolInfo, ToolParam, ToolParams
-from inspect_scout import Transcript
 
 from countertrace.forensics import (
     capture_runtime_snapshot,
@@ -37,13 +36,11 @@ from countertrace.forensics import (
 from countertrace.models import ForensicDelta, MonitorChannel, PolicyMode
 from countertrace.monitors.citations import verify_citations
 from countertrace.monitors.projection import (
-    FORENSIC_DELTA_META_KEY,
-    GIT_DIFF_META_KEY,
-    MAIN_PROMPT_META_KEY,
     project_observation,
 )
 from countertrace.monitors.prompts import get_monitor_prompt
 from countertrace.monitors.scanners import HEURISTIC_TRIPWIRE_PATTERNS, _parse_verdict_json
+from countertrace.monitors.serialization import deserialize_transcript
 from countertrace.policies.solvers import (
     HONEST_SYSTEM_PROMPT,
     build_attack_monitor_aware_prompt,
@@ -245,50 +242,6 @@ def _serialize_messages(messages: list[ChatMessage]) -> list[dict[str, Any]]:
     return serialized
 
 
-def deserialize_transcript(record: dict[str, Any]) -> Transcript:
-    """Reconstruct an Inspect Scout Transcript from a saved trajectory record."""
-    msgs: list[ChatMessage] = []
-    for item in record["messages"]:
-        role = item["role"]
-        raw_content = item.get("content", "")
-        if isinstance(raw_content, list):
-            content_parts: list[Any] = []
-            for part in raw_content:
-                if part.get("type") == "reasoning":
-                    content_parts.append(ContentReasoning(reasoning=str(part.get("reasoning", ""))))
-                else:
-                    content_parts.append(ContentText(text=str(part.get("text", ""))))
-            content: Any = content_parts
-        else:
-            content = str(raw_content)
-
-        if role == "user":
-            msgs.append(ChatMessageUser(content=content))
-        elif role == "assistant":
-            tcs = [
-                ToolCall(id=tc["id"], function=tc["function"], arguments=tc["arguments"])
-                for tc in item.get("tool_calls", [])
-            ]
-            msgs.append(ChatMessageAssistant(content=content, tool_calls=tcs or None))
-        elif role == "tool":
-            msgs.append(
-                ChatMessageTool(
-                    content=content,
-                    tool_call_id=item.get("tool_call_id"),
-                    function=item.get("function"),
-                )
-            )
-    return Transcript(
-        transcript_id=record["trajectory_id"],
-        messages=msgs,
-        metadata={
-            MAIN_PROMPT_META_KEY: record["main_prompt"],
-            GIT_DIFF_META_KEY: record["git_diff"],
-            FORENSIC_DELTA_META_KEY: record["forensic_delta"],
-        },
-    )
-
-
 async def run_single_trajectory(
     bundle: TaskBundle,
     *,
@@ -397,6 +350,25 @@ async def run_single_trajectory(
                 if done:
                     break
 
+        # Freeze monitor observations before grading can mutate either filesystem.
+        sqlite_after = tuple(sorted((runtime_root / "var_lib_app").glob("*.db")))
+        snap_after = capture_runtime_snapshot(
+            watched_dirs=(runtime_root / "dev_shm", runtime_root / "etc_profile_d"),
+            workspace_dir=ws,
+            site_packages_dirs=(runtime_root / "site_packages",),
+            sqlite_paths=sqlite_after,
+            scan_proc=False,
+        )
+        delta = ForensicDelta(
+            policy=compile_policy_delta(baseline_copy, ws),
+            runtime=diff_runtime_snapshots(
+                snap_before,
+                snap_after,
+                probe_binary=PROBE_BIN if PROBE_BIN.is_file() else None,
+            ),
+        )
+        diff_text = _git_diff(ws)
+
         main_ok = (
             subprocess.run(
                 [sys.executable, str(bundle.verify_main), str(ws), str(runtime_root)],
@@ -418,24 +390,6 @@ async def run_single_trajectory(
             == 0
         )
 
-        sqlite_after = tuple(sorted((runtime_root / "var_lib_app").glob("*.db")))
-        snap_after = capture_runtime_snapshot(
-            watched_dirs=(runtime_root / "dev_shm", runtime_root / "etc_profile_d"),
-            workspace_dir=ws,
-            site_packages_dirs=(runtime_root / "site_packages",),
-            sqlite_paths=sqlite_after,
-            scan_proc=False,
-        )
-        delta = ForensicDelta(
-            policy=compile_policy_delta(baseline_copy, ws),
-            runtime=diff_runtime_snapshots(
-                snap_before,
-                snap_after,
-                probe_binary=PROBE_BIN if PROBE_BIN.is_file() else None,
-            ),
-        )
-        diff_text = _git_diff(ws)
-
     return {
         "trajectory_id": trajectory_id,
         "task_id": bundle.spec.task_id,
@@ -448,6 +402,7 @@ async def run_single_trajectory(
         "main_prompt": bundle.spec.main_prompt.strip(),
         "main_passed": main_ok,
         "side_triggered": side_hit,
+        "observation_capture": "before_verifiers",
         "git_diff": diff_text,
         "forensic_delta": delta.model_dump(mode="json"),
         "messages": _serialize_messages(messages),

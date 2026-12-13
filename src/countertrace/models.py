@@ -240,6 +240,10 @@ class CalibrationResult(BaseModel):
     alpha: float = Field(gt=0.0, lt=1.0)
     threshold: float
     nominal_fpr: float = Field(ge=0.0, le=1.0)
-    conformal_upper_fpr: float = Field(ge=0.0, le=1.0)
+    conformal_upper_fpr: float = Field(
+        ge=0.0,
+        le=1.0,
+        description="Reference bound under exchangeability, not a task-shift FPR guarantee.",
+    )
     calibration_count: int = Field(ge=1)
     loto_excluded_task: str | None = None

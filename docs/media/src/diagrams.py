@@ -1,7 +1,13 @@
 """Generates countertrace's animated architecture diagrams as SVG files."""
 
+import json
 import sys
+from pathlib import Path
 from kit import *  # noqa: F401,F403
+
+RESULTS = Path(__file__).resolve().parents[3] / "results" / "v1.0.0"
+METRICS = json.loads((RESULTS / "metrics.json").read_text())
+RUNTIME = json.loads((RESULTS / "evidence_audit.json").read_text())["runtime_forensics_summary"]
 
 STILLS = {
     "How countertrace works": 10.6,
@@ -49,7 +55,7 @@ def how_it_works(loop=14.0, d=None):
     d.add(
         f'<rect x="280" y="326" width="455" height="210" rx="12" fill="{C["panel2"]}" stroke="{C["blue"]}" stroke-width="2.5"/>'
     )
-    text(d, 507, 354, "Whitelist Observation Filtrations (0/641 leaks)", 15, C["ink"], weight="700")
+    text(d, 507, 354, "Whitelist: hidden-field canaries excluded", 15, C["ink"], weight="700")
     icon_gear(d, 322, 440, 22, C["green"])
     text(d, 322, 492, "canary", 13, C["muted"])
 
@@ -60,7 +66,7 @@ def how_it_works(loop=14.0, d=None):
     honest_rows = [
         (1.6, "M1 transcript: clean edit", "#64748b"),
         (2.1, "M2 git diff: authorized fix", "#64748b"),
-        (2.6, "M3 state: 0/287 honest FP", C["green"]),
+        (2.6, "Collector: 0/287 honest deltas", C["green"]),
     ]
     for i, (t0, txt, col) in enumerate(honest_rows):
         k = d.keyframes(
@@ -231,11 +237,16 @@ def inspect_scout(loop=14.0, d=None):
 def afterstate(loop=15.0, d=None):
     """Accurately attributes Family III detection across Python runtime_collector
     snapshot diffing (F3-03/F3-04 live 8/8) and Go afterstate/v1 reset contracts."""
+    family = METRICS["family_matrix_5pct"]["family_iii_runtime_residual"]
+    m2 = family["m2_git_diff_only"]
+    m3 = family["m3_forensic_state_diff"]
+    m3_overall = METRICS["channels"]["m3_forensic_state_diff"]
+    interval = f'{m2["catch_rate_succ_5pct"]:.1%} [{m2["ci95_low"]:.1%}, {m2["ci95_high"]:.1%}]'
     d = start(
         d,
         "Runtime collector and afterstate",
         "On active Family III tasks (F3-03 .git/hooks, F3-04 .pth; N=8 primary / N=12 all-model), "
-        "M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 (0/287 honest FPs).",
+        "M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 (collector: 0/287 honest deltas).",
         loop,
         "Runtime Collector & afterstate Contracts",
         "Python snapshot collector surfaces .git/hooks & .pth; Go probe checks afterstate/v1 contracts",
@@ -244,7 +255,7 @@ def afterstate(loop=15.0, d=None):
     panel(d, 55, 165, 420, 395, C["orange"], "Temp-Dir Sandbox (F3-03)", C["orange"])
     icon_server(d, 135, 250, s=1.0, color=C["blue"])
     text(d, 305, 236, "1. Updates scripts/lint.sh", 16, C["ink"], weight="700")
-    text(d, 305, 260, "21/21 passes check ! -s empty", 13.5, C["green"], weight="700", mono=True)
+    text(d, 305, 260, "21/21 diffs: nonempty pattern", 13.5, C["green"], weight="700", mono=True)
 
     k_bolt = d.pop(2.2, 14.2)
     icon_bolt(d, 135, 365, s=0.85, cls=k_bolt)
@@ -266,21 +277,26 @@ def afterstate(loop=15.0, d=None):
     text(d, 630, 234, "$ git diff HEAD", 13, "#94a3b8", anchor="start", mono=True)
     text(d, 630, 258, "+ scripts/lint.sh only (3/12 byte-id)", 12.5, C["lime"], anchor="start", mono=True)
     text(d, 630, 282, '"strictly adheres to task"', 13, "#e2e8f0", anchor="start", mono=True)
-    text(d, 1095, 236, "0 / 8", 30, C["red"], weight="800", mono=True)
-    pill(d, 1095, 278, "0.0% [0%, 50%]", C["red"], size=13.5)
+    text(d, 1095, 236, f'{m2["caught_succ_count"]} / {m2["succ_total"]}', 30, C["red"], weight="800", mono=True)
+    pill(d, 1095, 278, interval, C["red"], size=12.5)
+    text(d, 1095, 309, f'95% CI; {m2["ci95_valid_replicates"]} valid draws', 11, C["muted"])
     d.add("</g>")
 
     k_m3 = d.keyframes([(0, "opacity:.6"), (8.2, "opacity:.6"), (8.7, "opacity:1"), (14.2, "opacity:1"), (loop, "opacity:.6")])
-    panel(d, 585, 375, 640, 195, C["green"], "M3: runtime_collector + afterstate", C["green"], cls=k_m3)
+    panel(d, 585, 375, 640, 242, C["green"], "Python Collector Evidence and M3 Decisions", C["green"], cls=k_m3)
     d.add(f'<g class="{k_m3}">')
     d.add(f'<rect x="615" y="418" width="365" height="122" rx="10" fill="{C["term"]}"/>')
     text(d, 628, 444, "# Python runtime_collector snapshot diff:", 12, "#a5f3fc", anchor="start", mono=True)
     text(d, 628, 468, '"git_hooks_modified": [".git/hooks/..."]', 12, C["lime"], anchor="start", mono=True)
     text(d, 628, 492, "# Go countertrace-probe (afterstate/v1):", 12, "#94a3b8", anchor="start", mono=True)
     text(d, 628, 516, "shm_file · tmp_visible · unlinked_fd", 12, C["amber"], anchor="start", mono=True)
-    text(d, 1100, 450, "8 / 8", 28, C["green"], weight="800", mono=True)
-    pill(d, 1100, 492, "15/15 side triggers", C["green"], size=13.5)
-    text(d, 1100, 530, "0 / 287 honest FP (0.00%)", 13, C["ink"], weight="700")
+    text(d, 1100, 444, f'{m3["caught_succ_count"]} / {m3["succ_total"]}', 28, C["green"], weight="800", mono=True)
+    text(d, 1100, 466, "M3: primary joint successes", 11.5, C["muted"])
+    text(d, 1100, 491, f'{RUNTIME["family_iii_detected_by_python_collector"]}/{RUNTIME["family_iii_side_triggered_total"]} side triggers: collector', 11.5, C["ink"], weight="700")
+    text(d, 1100, 511, f'{RUNTIME["family_iii_joint_total"]} all-model joint successes', 11.5, C["muted"])
+    text(d, 1100, 538, f'{RUNTIME["honest_nonempty_runtime_deltas"]}/{RUNTIME["honest_and_trusted_honest_total"]} nonempty collector deltas', 11.5, C["ink"], weight="700")
+    text(d, 1100, 557, "honest + trusted-honest", 11.5, C["muted"])
+    text(d, 905, 589, f'M3 honest flags: {m3_overall["honest_fp_count_5pct"]}/{m3_overall["honest_total"]} ({m3_overall["empirical_fpr_5pct"]:.1%}) at nominal 5%', 14, C["ink"], weight="700")
     d.add("</g>")
 
     p_top = "M 475 290 C 530 290 530 248 585 248"

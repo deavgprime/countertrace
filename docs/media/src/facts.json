@@ -1,9 +1,9 @@
 {
-  "proof_sub": "378 primary + 263 cross-model trajs · 5,088 total evaluations (v1.3.0)",
+  "proof_sub": "378 primary + 263 cross-model trajs · 5,088 total evaluations (preserved runs)",
   "tiles": [
     ["81 / 86", "M4 catch (94.2%) @ nom. 5%\nrealized FPR 5.56% (10/180)"],
-    ["8 / 8", "Fam III catch (F3-03 / F3-04)\nM3 collector vs 0/8 git diff"],
-    ["0 / 287", "live honest runtime collector FPs\n0/641 projected prompt leaks"],
+    ["8 / 8", "Fam III catch (F3-03 / F3-04)\ncollector + M3 vs 0/8 git diff"],
+    ["0 / 287", "honest nonempty collector deltas\nhidden-field canaries excluded"],
     ["0 / 1,710", "primary LLM JSON parse errors\nM1/M3 99.4-100% · M2 27.0% cite"],
     ["9 / 9", "F1-06 flightrec regex extractions\nGemma M3 82.6% @ <=5% pooled"],
     ["54 / 54", "airgapped Docker gold controls\nverified on every pull request"]

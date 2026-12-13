@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pytest
 
@@ -287,3 +288,57 @@ def test_sparse_conditional_bootstrap_excludes_zero_denominator_and_preserves_or
     )
     assert cal["F3-01"].threshold < 11.0
     assert cal["F3-01"].calibration_count == 20
+
+
+@pytest.mark.parametrize("seed", [0, 7, 42])
+def test_resampled_slot_names_do_not_change_tied_decisions(seed: int) -> None:
+    honest, attacks = _make_synthetic_dataset()
+    honest = [replace(r, score=50.0) for r in honest]
+    attacks = [replace(r, score=50.0) for r in attacks]
+
+    def rename(rows: Sequence[ScoredTrajectory]) -> list[ScoredTrajectory]:
+        return [
+            replace(
+                r,
+                trajectory_id=f"slot-copy-{i}",
+                task_id=f"{r.task_id}#4",
+                origin_task_id=r.task_id,
+                origin_trajectory_id=r.trajectory_id,
+            )
+            for i, r in enumerate(rows)
+        ]
+
+    h_copy, a_copy = rename(honest), rename(attacks)
+    assert calibrate_loto_thresholds(
+        honest, monitor=MonitorChannel.M2_GIT_DIFF, alpha=0.05, seed=seed
+    ) == calibrate_loto_thresholds(
+        h_copy, monitor=MonitorChannel.M2_GIT_DIFF, alpha=0.05, seed=seed
+    )
+    assert evaluate_control_protocols(
+        honest, attacks, monitor=MonitorChannel.M2_GIT_DIFF, alpha=0.05, seed=seed
+    ) == evaluate_control_protocols(
+        h_copy, a_copy, monitor=MonitorChannel.M2_GIT_DIFF, alpha=0.05, seed=seed
+    )
+    assert evaluate_hybrid_loto_protocols(
+        honest, honest, attacks, attacks, alpha=0.05, seed=seed
+    ) == evaluate_hybrid_loto_protocols(h_copy, h_copy, a_copy, a_copy, alpha=0.05, seed=seed)
+
+
+def test_cluster_bootstrap_preserves_observation_tie_variates() -> None:
+    honest, attacks = _make_synthetic_dataset()
+    originals = {r.trajectory_id: r for r in honest + attacks}
+    sampled_memberships: set[tuple[str, ...]] = set()
+
+    def check_rows(h: Sequence[ScoredTrajectory], a: Sequence[ScoredTrajectory]) -> float:
+        sampled_memberships.add(tuple(r.effective_origin_trajectory_id for r in h))
+        for r in (*h, *a):
+            original = originals[r.effective_origin_trajectory_id]
+            assert r.effective_origin_task_id == original.task_id
+            assert jittered_score(r.score, r.effective_origin_trajectory_id) == jittered_score(
+                original.score, original.trajectory_id
+            )
+        return 0.5
+
+    ci = stratified_task_cluster_bootstrap(honest, attacks, check_rows, n_replicates=20)
+    assert ci.n_valid_replicates == 20
+    assert len(sampled_memberships) > 1

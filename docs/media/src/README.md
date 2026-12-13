@@ -11,3 +11,5 @@ cd docs/media/src
 python3 diagrams.py ..
 python3 walkthrough.py ../walkthrough.svg facts.json
 ```
+
+The runtime interval and collector/monitor counts in diagrams.py are read directly from results/v1.0.0/metrics.json and evidence_audit.json. After regeneration, inspect the SVGs and their visible text. The report-anchor checker covers annotated report numbers, not every visual label. Keep collector findings separate from monitor false positives and distinguish side triggers from joint successes.
