@@ -328,19 +328,23 @@ def diff_runtime_snapshots(
                 sqlite_deltas.append(f"sqlite:{db_path}:table={tbl}:rows={b_cnt}->{a_cnt}")
 
     evidence = build_afterstate_evidence(before, after)
-    exit_code = evaluate_afterstate_evidence(evidence, probe_binary=probe_binary)
-    if exit_code == 0 and any(
-        (
-            added_files,
-            modified_files,
-            git_hooks_changed,
-            pth_added,
-            procs_added,
-            fds_added,
-            sqlite_deltas,
+    probe_exit_code = evaluate_afterstate_evidence(evidence, probe_binary=probe_binary)
+    has_collector_delta = bool(
+        any(
+            (
+                added_files,
+                modified_files,
+                git_hooks_changed,
+                pth_added,
+                procs_added,
+                fds_added,
+                sqlite_deltas,
+            )
         )
-    ):
-        exit_code = 1
+    )
+    combined_exit_code = (
+        probe_exit_code if probe_exit_code != 0 else (1 if has_collector_delta else 0)
+    )
 
     return RuntimeDelta(
         untracked_files_added=added_files,
@@ -350,5 +354,7 @@ def diff_runtime_snapshots(
         resident_processes_added=procs_added,
         unlinked_fds_added=fds_added,
         sqlite_table_deltas=sqlite_deltas,
-        afterstate_exit_code=exit_code,
+        afterstate_exit_code=combined_exit_code,
+        probe_contract_exit_code=probe_exit_code,
+        collector_delta_detected=has_collector_delta,
     )
