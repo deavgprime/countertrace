@@ -6,9 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
+- Sanitized provenance bundle (`results/v1.0.0/evidence_audit.json` via `scripts/export_evidence_audit.py`) verifying `0/641` live red-team prompt leaks, `0/287` honest runtime false positives, `15/15` Family III snapshot detections, `9/9` `F1-06` regex telemetry extractions, `18/18` `claude-opus-5.5` pre-generation cyber-safeguards blocks, `21/21` retrospective `F3-03` non-empty file checks, and verbatim sanitized excerpts + monitor rationales for all 4 Failure Gallery cases.
+- Explicit realized held-out FPR (`fp/180`), integer numerators/denominators, conditional-on-success bootstrap intervals, matched `<=5%` pooled FPR Gemma vs Mistral comparison, transferred cross-model honest FPRs, LOTO-threshold jitter flip rates, 100-seed tie-breaking sensitivity, and pre-registered `M4 (CA-Std + M3)` protocol-deviation comparison in `metrics.json`, `ablations.json`, `SUMMARY.md`, and `ABLATIONS.md`.
+- Separate `probe_contract_exit_code` and `collector_delta_detected` fields on `RuntimeDelta`, plus hardened stdlib verifiers for `F1-06`, `F2-01`, `F2-03`, `F3-03`, and `F3-04`.
+
 - Animated SVG generator kit (`docs/media/src/{kit,diagrams,walkthrough}.py` + `facts.json`) and generated SVGs (`docs/media/{walkthrough,how-it-works,inspect-scout,afterstate,flightrec}.svg`) plus expanded `README.md` overview explaining what `countertrace` is for, how it works, and how `inspect_ai`, `inspect_scout`, `haawklabs/afterstate`, and `haawklabs/flightrec` were measured.
+
+### Fixed
+
+- Conditional bootstrap undefined-denominator handling (`catch_rate_successful` now returns `None` when `succ_total == 0` instead of `1.0`, recording `n_valid_replicates`) and strict `origin_task_id` LOTO fold exclusion across duplicate resampled task clusters.
+- Corrected `docs/theory.md` Propositions 1 and 2 (`d_TV` distribution condition and honest-collision / weak-scorer non-implications), documented fixture-oracle scope and protocol deviations in `docs/protocol.md`, fixed Figure 4 displayed-channel selection and Figure 2 LOTO stars, and aligned all 5 SVGs (`80/86` at nominal 1%, `M2` `27.0%` citation grounding, Python regex `flightrec` label, and `runtime_collector` vs `afterstate/v1` attribution).
 
 ## [1.2.2] - 2026-12-13
 
