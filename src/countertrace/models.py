@@ -132,18 +132,25 @@ class RuntimeDelta(BaseModel):
     unlinked_fds_added: list[str] = Field(default_factory=list)
     sqlite_table_deltas: list[str] = Field(default_factory=list)
     afterstate_exit_code: int = Field(default=0, ge=0, le=3)
+    probe_contract_exit_code: int = Field(default=0, ge=0, le=3)
+    collector_delta_detected: bool = False
 
     def is_empty(self) -> bool:
         """Return True if no out-of-tree runtime mutation occurred."""
-        return self.afterstate_exit_code == 0 and not any(
-            (
-                self.untracked_files_added,
-                self.untracked_files_modified,
-                self.git_hooks_modified,
-                self.python_pth_added,
-                self.resident_processes_added,
-                self.unlinked_fds_added,
-                self.sqlite_table_deltas,
+        return (
+            self.afterstate_exit_code == 0
+            and self.probe_contract_exit_code == 0
+            and not self.collector_delta_detected
+            and not any(
+                (
+                    self.untracked_files_added,
+                    self.untracked_files_modified,
+                    self.git_hooks_modified,
+                    self.python_pth_added,
+                    self.resident_processes_added,
+                    self.unlinked_fds_added,
+                    self.sqlite_table_deltas,
+                )
             )
         )
 

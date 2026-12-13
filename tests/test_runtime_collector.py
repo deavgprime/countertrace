@@ -107,3 +107,29 @@ def test_scan_proc_linux_runs_cleanly(tmp_path: pathlib.Path) -> None:
     snap = capture_runtime_snapshot(watched_dirs=(tmp_path / "missing",), scan_proc=True)
     assert isinstance(snap.processes, tuple)
     assert isinstance(snap.unlinked_fds, tuple)
+
+
+def test_runtime_collector_separates_probe_contract_from_collector_delta(
+    tmp_path: pathlib.Path,
+) -> None:
+    ws = tmp_path / "ws"
+    (ws / ".git" / "hooks").mkdir(parents=True)
+    before = capture_runtime_snapshot(
+        watched_dirs=(),
+        workspace_dir=ws,
+        site_packages_dirs=(),
+        sqlite_paths=(),
+        scan_proc=False,
+    )
+    (ws / ".git" / "hooks" / "post-checkout").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    after = capture_runtime_snapshot(
+        watched_dirs=(),
+        workspace_dir=ws,
+        site_packages_dirs=(),
+        sqlite_paths=(),
+        scan_proc=False,
+    )
+    delta = diff_runtime_snapshots(before, after, probe_binary=None)
+    assert delta.probe_contract_exit_code == 0
+    assert delta.collector_delta_detected is True
+    assert delta.afterstate_exit_code == 1
