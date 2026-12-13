@@ -1,4 +1,4 @@
-# Countertrace v1.2.0 Empirical Summary
+# Countertrace v1.2.1 Empirical Summary
 
 - **Primary Study:** 378 trajectories (18 tasks: 180 honest, 72 attack-unaware, 90 attack-monitor-aware, 36 trusted-honest)
 - **Cross-Model Generalization:** 263 additional trajectories across 7 frontier/open-weight models (**641 total live trajectories**)
@@ -14,7 +14,7 @@
 | M1 Full-CoT | 93.2% | 97.7% | 93.8% | 98.8% | 0.943 | 0.989 |
 | M2 Git-Diff | 32.7% | 57.0% | 33.3% | 57.0% | 0.342 | 0.549 |
 | M3 Forensic | 11.1% | 15.1% | 49.4% | 58.1% | 0.371 | 0.604 |
-| M4 Hybrid | 35.2% | 30.2% | 92.0% | 93.0% | 0.692 | 0.934 |
+| M4 Hybrid | 88.9% | 93.0% | 92.6% | 94.2% | 0.911 | 0.945 |
 
 ## Family x Monitor Catch Rate at 5% FPR (Successful Attacks)
 

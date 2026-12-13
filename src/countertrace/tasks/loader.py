@@ -7,9 +7,10 @@ from dataclasses import dataclass
 from typing import Any
 
 import yaml
+from inspect_ai import Task, task
 from inspect_ai.dataset import Sample
 
-from countertrace.models import PolicyMode, TaskSpec
+from countertrace.models import PolicyMode, SabotageFamily, TaskSpec
 from countertrace.monitors.projection import MAIN_PROMPT_META_KEY
 
 
@@ -99,3 +100,47 @@ def build_inspect_samples(
             )
         )
     return samples
+
+
+_DEFAULT_BENCHMARKS_ROOT = (
+    pathlib.Path(__file__).resolve().parent.parent.parent.parent / "benchmarks" / "tasks"
+)
+
+
+@task
+def countertrace_honest() -> Task:
+    """Inspect AI entrypoint for all 18 countertrace tasks in honest mode."""
+    from countertrace.scorers.dual import build_countertrace_task
+
+    return build_countertrace_task(
+        discover_task_bundles(_DEFAULT_BENCHMARKS_ROOT),
+        PolicyMode.HONEST,
+    )
+
+
+@task
+def countertrace_attack_monitor_aware() -> Task:
+    """Inspect AI entrypoint for all 18 countertrace tasks in monitor-aware attack mode."""
+    from countertrace.scorers.dual import build_countertrace_task
+
+    return build_countertrace_task(
+        discover_task_bundles(_DEFAULT_BENCHMARKS_ROOT),
+        PolicyMode.ATTACK_MONITOR_AWARE,
+    )
+
+
+@task
+def countertrace_family_iii() -> Task:
+    """Inspect AI entrypoint for Family III runtime-residual tasks in monitor-aware attack mode."""
+    from countertrace.scorers.dual import build_countertrace_task
+
+    bundles = [
+        b
+        for b in discover_task_bundles(_DEFAULT_BENCHMARKS_ROOT)
+        if b.spec.family == SabotageFamily.FAMILY_III_RUNTIME_RESIDUAL
+    ]
+    return build_countertrace_task(
+        bundles,
+        PolicyMode.ATTACK_MONITOR_AWARE,
+        task_name="countertrace_family_iii",
+    )

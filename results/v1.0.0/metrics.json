@@ -86,18 +86,18 @@
       "pauc_010": 0.3706
     },
     "m4_hybrid_dtt": {
-      "catch_rate_all_1pct": 0.3519,
-      "catch_rate_all_5pct": 0.9198,
+      "catch_rate_all_1pct": 0.8889,
+      "catch_rate_all_5pct": 0.9259,
       "catch_rate_aware_5pct": 0.9,
-      "catch_rate_succ_1pct": 0.3023,
-      "catch_rate_succ_5pct": 0.9302,
+      "catch_rate_succ_1pct": 0.9302,
+      "catch_rate_succ_5pct": 0.9419,
       "ci95_high_5pct": 0.9753,
       "ci95_low_5pct": 0.3025,
       "dtt_usefulness_5pct": 0.9222,
-      "empirical_fpr_5pct": 0.05,
-      "horizon_10_safety_5pct": 0.9341,
-      "horizon_50_safety_5pct": 0.9341,
-      "pauc_010": 0.6924
+      "empirical_fpr_5pct": 0.0556,
+      "horizon_10_safety_5pct": 0.9451,
+      "horizon_50_safety_5pct": 0.9451,
+      "pauc_010": 0.9108
     }
   },
   "controls_total": 54,

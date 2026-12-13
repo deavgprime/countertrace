@@ -1,4 +1,4 @@
-# Countertrace v1.2.0 Ablations and Sensitivity
+# Countertrace v1.2.1 Ablations and Sensitivity
 
 ## Multi-Pass Monitor Jitter (3 Passes per Trajectory, Threshold=50)
 

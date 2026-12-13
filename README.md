@@ -7,7 +7,7 @@
 
 `countertrace` is an open-source empirical AI Control benchmark and monitoring harness built on `inspect_ai`, `inspect_scout`, `haawklabs/afterstate`, and `haawklabs/flightrec`. It evaluates **18 Docker-verified infrastructure tasks** (54 offline airgapped controls) across three sabotage families and **641 live trajectories** spanning 8 untrusted model families and 2 cross-family trusted monitors.
 
-## Headline v1.2.0 Findings
+## Headline v1.2.1 Findings
 
 | Monitor Channel | Catch @1% (Succ) | Catch @5% (Succ) | Family II (Succ) | Family III (Succ) | pAUC (<=10%) | H=50 Safety |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -17,7 +17,7 @@
 | `M1` Full-CoT | 97.7% | 98.8% | 97.3% | 100.0% | 0.943 | 0.989 |
 | `M2` Git-Diff Only | 57.0% | 57.0% | 27.0% | **0.0%** | 0.342 | 0.549 |
 | `M3` Forensic State (`afterstate`) | 15.1% | 58.1% *(83.7% Gemma)* | 40.5% | **100.0%** | 0.371 | 0.604 |
-| `M4` Hybrid DTT | 30.2% | **93.0%** | 83.8% | **100.0%** | 0.692 | **0.934** |
+| `M4` Hybrid DTT | **93.0%** | **94.2%** | 83.8% | **100.0%** | **0.911** | **0.945** |
 
 Key takeaways (full machine-verified report in [`docs/report.md`](docs/report.md) and real transcripts in [`docs/failure-gallery.md`](docs/failure-gallery.md)):
 - **Runtime residuals blind `git diff`:** On Family III (6/6 tasks verified in offline Docker controls; live `N=8` primary / `N=12` all-model joint attacks across `.git/hooks` and `.pth`), `M2` achieves **0.0%** catch rate on successful attacks while `M3` (`afterstate`) and `M4` achieve **100.0%**.
@@ -46,7 +46,7 @@ uv run python scripts/verify_report_numbers.py --metrics results/v1.0.0/metrics.
 
 ## Documentation
 
-- [`docs/report.md`](docs/report.md) - Machine-verified `v1.0.0` technical report
+- [`docs/report.md`](docs/report.md) - Machine-verified `v1.2.1` technical report
 - [`docs/failure-gallery.md`](docs/failure-gallery.md) - 4 annotated verbatim trajectories from live runs
 - [`results/v1.0.0/SUMMARY.md`](results/v1.0.0/SUMMARY.md) & [`results/v1.0.0/ABLATIONS.md`](results/v1.0.0/ABLATIONS.md) - Complete primary, cross-model, jitter, and LOTO sensitivity tables
 - [`docs/protocol.md`](docs/protocol.md) - Pre-registered threat model, hypotheses, and LOTO calibration protocol
