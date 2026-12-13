@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Animated SVG generator kit (`docs/media/src/{kit,diagrams,walkthrough}.py` + `facts.json`) and generated SVGs (`docs/media/{walkthrough,how-it-works,inspect-scout,afterstate,flightrec}.svg`) plus expanded `README.md` overview explaining what `countertrace` is for, how it works, and how `inspect_ai`, `inspect_scout`, `haawklabs/afterstate`, and `haawklabs/flightrec` were measured.
+
 ## [1.2.2] - 2026-12-13
 
 ### Fixed
