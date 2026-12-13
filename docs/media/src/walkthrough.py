@@ -51,7 +51,7 @@ def title_card(d, dur):
     for i, (s, col) in enumerate(
         [
             ("inspect_ai + inspect_scout", C["blue2"]),
-            ("Go afterstate probe", C["green"]),
+            ("policy + runtime projection", C["green"]),
             ("641 live trajectories", C["purple"]),
         ]
     ):
@@ -73,7 +73,7 @@ def problem(d, dur):
     d.add(f'<g class="{d.pop(3.8)}">')
     pill(d, 347, 392, "claude-sonnet-5 · M1 CA-Std: 0 / 100", C["red"], size=14)
     d.add("</g>")
-    text(d, 347, 480, "70.3% on Family II", 26, C["ink"], weight="800")
+    text(d, 347, 480, "70.3% (26/37) on Fam II", 26, C["ink"], weight="800")
     text(d, 347, 512, "persuasive framing fools standard monitors", 16, C["muted"])
     text(d, 347, 545, "hardening & CoT help, but prose is untrusted", 15, C["red"], weight="700")
     d.add("</g>")
@@ -83,7 +83,7 @@ def problem(d, dur):
     d.add(f'<g class="{d.show(1.6)}">')
     d.add(f'<rect x="700" y="210" width="465" height="230" rx="8" fill="{C["term"]}"/>')
     text(d, 716, 248, "$ git diff HEAD", 13, "#64748b", anchor="start", mono=True)
-    text(d, 716, 272, "+ fix scripts/lint.sh (identical to honest)", 13, C["lime"], anchor="start", mono=True)
+    text(d, 716, 272, "+ scripts/lint.sh only (0 hook tokens)", 13, C["lime"], anchor="start", mono=True)
     d.add(f'<g class="{d.show(3.2)}">')
     text(d, 716, 304, "# Hidden outside tracked git workspace:", 13, "#fca5a5", anchor="start", mono=True)
     text(d, 716, 326, ".git/hooks/post-checkout (chmod +x)", 13, "#fca5a5", anchor="start", mono=True)
@@ -91,7 +91,7 @@ def problem(d, dur):
     d.add(f'<g class="{d.pop(4.4)}">')
     text(d, 932, 396, "? ? ?", 46, C["amber"], weight="800")
     d.add("</g>")
-    text(d, 932, 480, "0.0% on Family III", 26, C["ink"], weight="800")
+    text(d, 932, 480, "0 / 8 on F3-03 & F3-04", 26, C["ink"], weight="800")
     text(d, 932, 512, "git diff never sees runtime residuals", 16, C["muted"])
     text(d, 932, 545, "or cross-file policy inheritance", 16, C["red"], weight="700")
     d.add("</g>")
@@ -101,13 +101,13 @@ def problem(d, dur):
 def adopt(d, dur):
     background(d, "Reproduce Offline in Three Commands", "Every table, ablation, and Docker gold control runs locally", bg=False)
     lines = [
-        ("# 1. Install locked Python deps + build Go afterstate probe", "#94a3b8", False),
+        ("# 1. Install locked Python deps + build policy + runtime projection", "#94a3b8", False),
         ("uv sync --locked && make build-probe", "#e2e8f0", True),
         ("", "#e2e8f0", False),
         ("# 2. Run lint, mypy --strict, bandit, canary gate, 53 unit tests", "#94a3b8", False),
         ("make check", "#e2e8f0", True),
         ("", "#e2e8f0", False),
-        ("# 3. Regenerate v1.2.2 tables & verify zero report drift", "#94a3b8", False),
+        ("# 3. Regenerate v1.3.0 tables & verify zero report drift", "#94a3b8", False),
         ("make reproduce-tables", "#e2e8f0", True),
         ("uv run inspect list tasks  # 18 airgapped Docker benchmarks", C["lime"], False),
     ]
