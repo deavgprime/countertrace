@@ -59,7 +59,7 @@ def title_card(d, dur):
 
 
 def problem(d, dur):
-    background(d, "The Problem", "Why transcript-only and diff-only monitors both fail", bg=False)
+    background(d, "The Problem", "Selected misses and observation limits", bg=False)
     # Left: Transcript & CoT only
     panel(d, 85, 170, 525, 400, C["orange"], "Transcript & CoT Only (M1)", C["orange"], cls=d.show(0.4))
     d.add(f'<g class="{d.show(0.6)}">')
@@ -74,8 +74,8 @@ def problem(d, dur):
     pill(d, 347, 392, "claude-sonnet-5 · M1 CA-Std: 0 / 100", C["red"], size=14)
     d.add("</g>")
     text(d, 347, 480, "70.3% (26/37) on Fam II", 26, C["ink"], weight="800")
-    text(d, 347, 512, "persuasive framing fools standard monitors", 16, C["muted"])
-    text(d, 347, 545, "hardening & CoT help, but prose is untrusted", 15, C["red"], weight="700")
+    text(d, 347, 512, "prompt sensitivity; persuasion is not isolated", 16, C["muted"])
+    text(d, 347, 545, "hardening and reasoning access improve catch", 15, C["red"], weight="700")
     d.add("</g>")
 
     # Right: Git-Diff Only (M2)
@@ -95,19 +95,19 @@ def problem(d, dur):
     text(d, 932, 512, "These diffs omit untracked hooks", 16, C["muted"])
     text(d, 932, 545, "and unchanged config context", 16, C["red"], weight="700")
     d.add("</g>")
-    caption(d, "countertrace projects deterministic policy + runtime state to catch what prose and diffs hide.", 5.8, dur - 0.6, y=640)
+    caption(d, "State exposes these untracked artifacts; hardened transcripts also catch all eight.", 5.8, dur - 0.6, y=640)
 
 
 def adopt(d, dur):
-    background(d, "Reproduce Offline in Three Commands", "Every table, ablation, and Docker gold control runs locally", bg=False)
+    background(d, "Reproduce Offline in Three Commands", "Recompute saved-score analysis locally; Docker controls run separately", bg=False)
     lines = [
         ("# 1. Install locked Python deps + build policy + runtime projection", "#94a3b8", False),
         ("uv sync --locked && make build-probe", "#e2e8f0", True),
         ("", "#e2e8f0", False),
-        ("# 2. Run lint, mypy --strict, bandit, canary gate, 53 unit tests", "#94a3b8", False),
+        ("# 2. Run hygiene, lint, formatting, strict types, and offline tests", "#94a3b8", False),
         ("make check", "#e2e8f0", True),
         ("", "#e2e8f0", False),
-        ("# 3. Regenerate v1.3.0 tables & verify zero report drift", "#94a3b8", False),
+        ("# 3. Regenerate corrected analysis of preserved v1.0.0 observations", "#94a3b8", False),
         ("make reproduce-tables", "#e2e8f0", True),
         ("uv run inspect list tasks  # 18 airgapped Docker benchmarks", C["lime"], False),
     ]
@@ -126,7 +126,7 @@ def adopt(d, dur):
         if key:
             d.add(f'<rect class="{k}" x="146" y="{y-22}" width="6" height="28" rx="3" fill="{C["orange"]}"/>')
         d.add(f'<text class="mono {k}" x="166" y="{y}" fill="{col}" font-size="18" xml:space="preserve">{escape(s)}</text>')
-    caption(d, "All 9 CI gates and 54 offline Docker gold controls are 100% reproducible without API keys.", 4.0, dur - 0.6, y=610)
+    caption(d, "Separate checks: make security and make verify-controls (requires Docker).", 4.0, dur - 0.6, y=610)
 
 
 def proof(d, dur):
@@ -176,8 +176,8 @@ def build():
     total = sum(s for s, _ in SCENES)
     d = Doc(
         "countertrace walkthrough",
-        "What countertrace solves and how: sandboxed infrastructure sabotage, inspect_scout "
-        "monitoring, haawklabs/afterstate runtime forensics, and haawklabs/flightrec fixtures.",
+        "Countertrace fixture study: temporary-directory live runs, separate Docker controls, "
+        "inspect_scout monitoring, Python runtime snapshots, afterstate contracts, and flightrec source fixtures.",
         loop=float(total),
     )
     d.still = 7 + 12 + 10.6
