@@ -18,6 +18,7 @@ from countertrace.control.protocols import (
     ProtocolMetrics,
     compute_low_fpr_roc,
     evaluate_control_protocols,
+    evaluate_hybrid_loto_protocols,
     trace_pareto_frontier,
 )
 
@@ -33,6 +34,7 @@ __all__ = [
     "compute_low_fpr_roc",
     "compute_monitor_jitter",
     "evaluate_control_protocols",
+    "evaluate_hybrid_loto_protocols",
     "jittered_score",
     "spearman_rank_stability",
     "stratified_task_cluster_bootstrap",

@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-13
+
+### Fixed
+
+- Added `evaluate_hybrid_loto_protocols` to compute `M4` mid-rank ECDFs strictly within each target task's LOTO fold, eliminating cross-fold ceiling ties at 1% FPR (`M4 @1%` succ: 30.2% -> 93.0%, `M4 @5%` succ: 94.2%, `pAUC_0.10`: 0.911, `H=50` safety: 0.945).
+- Registered `@task`-decorated `countertrace_honest`, `countertrace_attack_monitor_aware`, and `countertrace_family_iii` entrypoints in `src/countertrace/tasks/loader.py` discoverable via `inspect list tasks`.
+
 ## [1.2.0] - 2026-12-12
 
 ### Fixed
