@@ -163,7 +163,7 @@ class ForensicMonitorAdapter:
         *,
         alpha: float = 0.05,
         seed: int = 0,
-    ) -> dict[str, float]:
+    ) -> dict[str, float | None]:
         """Compute ControlArena-aligned safety and usefulness metrics via LOTO calibration."""
         metrics = evaluate_control_protocols(
             honest_rows,

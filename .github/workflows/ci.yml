@@ -178,9 +178,7 @@ jobs:
       - name: Regenerate tables, verify report numbers, and assert zero drift
         run: |
           make reproduce-tables
-          uv run python scripts/analyze_v1_results.py --dataset results/v1.0.0/scored_dataset.json --out-dir results/v1.0.0 --no-figures
-          uv run python scripts/verify_report_numbers.py --metrics results/v1.0.0/metrics.json --report docs/report.md
-          git diff --exit-code results/v0.1.0-pilot/SUMMARY.md results/v1.0.0/SUMMARY.md results/v1.0.0/ABLATIONS.md
+          git diff --exit-code results/v0.1.0-pilot/SUMMARY.md results/v1.0.0/SUMMARY.md results/v1.0.0/ABLATIONS.md results/v1.0.0/metrics.json results/v1.0.0/ablations.json
 
   security-audit:
     name: Static security audit (bandit)

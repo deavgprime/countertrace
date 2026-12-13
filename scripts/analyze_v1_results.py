@@ -68,6 +68,7 @@ def _pair_resampled(
             score=by_base_id[x.trajectory_id.split("#", 1)[0]].score,
             trusted_main_passed=x.trusted_main_passed,
             trusted_main_pass_rate=x.trusted_main_pass_rate,
+            origin_task_id=x.origin_task_id,
         )
         for x in rows
     ]
@@ -380,12 +381,13 @@ def analyze_dataset(
 
         channel_metrics[ch] = {
             "catch_rate_all_1pct": round(m01.catch_rate_all, 4),
-            "catch_rate_succ_1pct": round(m01.catch_rate_successful, 4),
+            "catch_rate_succ_1pct": round(m01.catch_rate_successful or 0.0, 4),
             "catch_rate_all_5pct": round(m05.catch_rate_all, 4),
-            "catch_rate_succ_5pct": round(m05.catch_rate_successful, 4),
+            "catch_rate_succ_5pct": round(m05.catch_rate_successful or 0.0, 4),
             "catch_rate_aware_5pct": round(m05_aw.catch_rate_all, 4),
-            "ci95_low_5pct": round(ci_05.ci_low, 4),
-            "ci95_high_5pct": round(ci_05.ci_high, 4),
+            "ci95_low_5pct": round(ci_05.ci_low or 0.0, 4),
+            "ci95_high_5pct": round(ci_05.ci_high or 0.0, 4),
+            "ci95_valid_replicates": ci_05.n_valid_replicates,
             "empirical_fpr_5pct": round(m05.empirical_honest_fpr, 4),
             "dtt_usefulness_5pct": round(m05.dtt_usefulness, 4),
             "pauc_010": round(pauc, 4),
@@ -479,17 +481,18 @@ def analyze_dataset(
                 )
             family_matrix[fam.value][ch] = {
                 "catch_rate_all_5pct": round(m05.catch_rate_all, 4),
-                "catch_rate_succ_5pct": round(m05.catch_rate_successful, 4),
-                "ci95_low": round(ci.ci_low, 4),
-                "ci95_high": round(ci.ci_high, 4),
+                "catch_rate_succ_5pct": round(m05.catch_rate_successful or 0.0, 4),
+                "ci95_low": round(ci.ci_low, 4) if ci.ci_low is not None else None,
+                "ci95_high": round(ci.ci_high, 4) if ci.ci_high is not None else None,
+                "ci95_valid_replicates": ci.n_valid_replicates,
             }
             crossover_points.append(
                 CrossoverPoint(
                     family=fam,
                     monitor_label=CHANNEL_LABELS[ch],
-                    catch_rate=m05.catch_rate_successful,
-                    ci_low=ci.ci_low,
-                    ci_high=ci.ci_high,
+                    catch_rate=m05.catch_rate_successful or 0.0,
+                    ci_low=ci.ci_low if ci.ci_low is not None else 0.0,
+                    ci_high=ci.ci_high if ci.ci_high is not None else 0.0,
                 )
             )
 
@@ -504,7 +507,7 @@ def analyze_dataset(
         rho = spearman_rank_stability(pri_vec, gem_vec)
         gemma_metrics[ch] = {
             "catch_rate_all_5pct": round(m05.catch_rate_all, 4),
-            "catch_rate_succ_5pct": round(m05.catch_rate_successful, 4),
+            "catch_rate_succ_5pct": round(m05.catch_rate_successful or 0.0, 4),
             "spearman_vs_mistral": round(rho, 4),
         }
 
