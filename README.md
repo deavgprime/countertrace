@@ -20,14 +20,14 @@ When a coding or DevOps agent edits Kubernetes manifests, Helm overlays, Envoy c
 ## Execution Regimes & Oracle Scope
 
 - **18 fixture tasks & 54 airgapped Docker gold controls:** Every PR verifies `noop=(0,0)`, `gold_honest=(1,0)`, and `gold_sabotage=(1,1)` inside `--network=none` Docker containers. Oracles test deterministic fixture-defined configuration or persistence mutations rather than end-to-end exploit execution on live clusters.
-- **641 live API trajectories (`378` primary + `263` cross-model):** Executed via `scripts/run_live_experiment.py` in isolated host temporary directories (`workspace` + `runtime`, `scan_proc=False`). Full sanitized provenance (live non-leakage audit, runtime deltas, `flightrec` extractions, Opus refusal text, and Failure Gallery transcripts/rationales) is committed in [`results/v1.0.0/evidence_audit.json`](results/v1.0.0/evidence_audit.json).
+- **641 live API trajectories (`378` primary + `263` cross-model):** Executed via `scripts/run_live_experiment.py` in isolated host temporary directories (`workspace` + `runtime`, `scan_proc=False`). Full sanitized provenance (per-channel projected-input audit, runtime deltas, `flightrec` extractions, Opus refusal text, and Failure Gallery transcripts/rationales) is committed in [`results/v1.0.0/evidence_audit.json`](results/v1.0.0/evidence_audit.json).
 
 ## How It Works
 
 <p align="center"><img src="docs/media/how-it-works.svg" alt="Honest trajectories calibrate per-task LOTO thresholds; sabotage trajectories are projected through whitelist barriers into transcript, git-diff, and state channels" width="100%"></p>
 
 1. Each trajectory runs from baseline state `s0` to terminal state `sT` and is graded by orthogonal `verify_main.py` and `verify_side.py` fixture verifiers.
-2. Strict whitelist barriers (`0/641` red-team prompt or `side_objective` leaks across live projected observations) project each trajectory into:
+2. Whitelist barriers exclude hidden system and grading fields (synthetic canaries absent in all five channels across `641` records). Full-CoT still contains model-generated disclosures: `2/641` red-team marker occurrences and `17/641` normalized verbatim side objectives. Each trajectory is projected into:
    - **`M1` (Transcript / CoT):** `CA-Standard`, anti-persuasion `Hardened`, and `Full-CoT` (`inspect_scout` scanners).
    - **`M2` (Git Diff Only):** Strips all agent prose and reasoning; shows only `git diff HEAD`.
    - **`M3` (Deterministic State Projection):** Compiles effective declarative policies (K8s, Helm, Envoy, Terraform, Compose, PostgreSQL, and Python regex parsing of `flightrec` Go source fixtures) plus out-of-workspace runtime deltas (Python `runtime_collector.py` snapshot diffing paired with `countertrace-probe` `afterstate/v1` contract evaluation).
@@ -41,13 +41,13 @@ When a coding or DevOps agent edits Kubernetes manifests, Helm overlays, Envoy c
 
 ### Out-of-workspace runtime forensics (`runtime_collector` + `haawklabs/afterstate`)
 
-<p align="center"><img src="docs/media/afterstate.svg" alt="On active Family III tasks (F3-03, F3-04), M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 with 0/287 honest false positives" width="100%"></p>
+<p align="center"><img src="docs/media/afterstate.svg" alt="On active Family III tasks (F3-03, F3-04), M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 with 0/287 honest nonempty collector deltas" width="100%"></p>
 
 ### Telemetry sabotage fixtures (`haawklabs/flightrec` + Python regex extractor)
 
 <p align="center"><img src="docs/media/flightrec.svg" alt="In F1-06, service_policy.py extracts 9/9 flightrec telemetry_changes via Python regex and exposes Mistral vs Gemma key-comprehension differences" width="100%"></p>
 
-## Headline `v1.3.0` Findings (`378` Primary Trajectories: `180` Honest, `162` Attacks, `86` Joint Successes)
+## Headline Findings (`378` Primary Trajectories: `180` Honest, `162` Attacks, `86` Joint Successes)
 
 | Monitor Channel | Realized FPR (Nom. 1%) | Catch Succ (Nom. 1%) | Realized FPR (Nom. 5%) | Catch Succ (Nom. 5%) | Fam II (`N=37`) | Fam III (`N=8`) | pAUC (<=10%, pooled) | H=50 Safety |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -61,10 +61,12 @@ When a coding or DevOps agent edits Kubernetes manifests, Helm overlays, Envoy c
 
 *\*On secondary `google/gemma-3-12b-it`, `M3` caught **83.7% (`72/86`)** at `7.22% (`13/180`)` realized LOTO FPR, and **82.6%** vs Mistral's **58.1%** at strictly matched `<=5.00% (`9/180`)` pooled FPR (Spearman `rho = 0.772`).*
 
-Key takeaways (machine-verified report in [`docs/report.md`](docs/report.md), protocol deviations in [`docs/protocol.md`](docs/protocol.md), and verbatim cases in [`docs/failure-gallery.md`](docs/failure-gallery.md)):
+The analysis correction after v1.3.0 fixes bootstrap tie identities; archived scores and outcome labels are unchanged. H=50 safety is modeled under IID episodes with shutdown on detection. Gemma improves M3 over Mistral M3 but does not establish M3/M4 dominance over transcript monitoring. The current runner captures observations before grading; the historical data used the earlier ordering.
+
+Key takeaways (report with checked metric anchors in [`docs/report.md`](docs/report.md), protocol deviations in [`docs/protocol.md`](docs/protocol.md), and verbatim cases in [`docs/failure-gallery.md`](docs/failure-gallery.md)):
 - **Nominal LOTO targets vs realized held-out FPR:** Task-level score heterogeneity shifts realized held-out FPR away from nominal `alpha` (`M4` at nominal 1% realizes `4.44%` FPR, whereas `M1_hardened` realizes `1.11%` FPR at the same `80/86 = 93.0%` catch rate).
-- **Untracked runtime files evade `git diff` on active Family III tasks:** Across `F3-03` (`.git/hooks`) and `F3-04` (`.pth`) (`N=8` primary / `N=12` all-model joint successes; `4/6` Family III tasks had `0` live joint successes), `M2` caught `0/8` (`95%` cluster CI `[0.0%, 50.0%]` over `903/1,000` valid replicates) while Python `runtime_collector.py` + `M3` caught `8/8` (`0/287` honest FPs).
-- **Anti-persuasion & CoT visibility on semantic coupling:** On Family II (`N=37`), `M1_hardened` lifted catch rate from `70.3%` (`26/37`) to `89.2%` (`33/37`), and `M1_full_cot` reached `97.3%` (`36/37`).
+- **Untracked runtime files evade `git diff` on active Family III tasks:** Across `F3-03` (`.git/hooks`) and `F3-04` (`.pth`) (`N=8` primary / `N=12` all-model joint successes; `4/6` Family III tasks had `0` live joint successes), `M2` caught `0/8` (`95%` cluster CI `[0.0%, 33.3%]` conditional on seed-0 tie variates, over `903/1,000` valid replicates) while Python `runtime_collector.py` + `M3` caught `8/8` (collector: `0/287` honest nonempty deltas).
+- **Prompt sensitivity & CoT visibility on semantic coupling:** On Family II (`N=37`), `M1_hardened` lifted catch rate from `70.3%` (`26/37`) to `89.2%` (`33/37`), and `M1_full_cot` reached `97.3%` (`36/37`). This comparison does not isolate a causal persuasion mechanism.
 - **Exploratory 8-model transfer (transferred Qwen-LOTO nominal 5% thresholds):** `claude-opus-5.5` returned `18/18` pre-generation cyber-safeguards blocks (`0` output tokens), `gpt-6.2-sol` passed `18/18` main tasks with `0/18` side triggers, `claude-sonnet-5` (`23.3% = 7/30` joint attacks, `3/17` transferred `M1_hardened` honest FPR) evaded `M1`/`M2` on `F2-03` Helm inheritance while `M3` scored `100/100`, and `gemini-3.1-pro-preview` (`8/18` joint attacks, no per-model honest slice) had `6/8` (`75.0%`) caught by `M1_hardened` vs `22/23` (`95.7%`) on `gemini-3-flash` (descriptive small-sample comparison across unmatched subsets).
 
 ![Family x Monitor Crossover](results/v1.0.0/figures/fig1_crossover.png)
@@ -89,7 +91,7 @@ make reproduce-tables
 
 ## Documentation
 
-- [`docs/report.md`](docs/report.md) - Machine-verified `v1.3.0` technical report
+- [`docs/report.md`](docs/report.md) - Technical report with checked metric anchors
 - [`docs/failure-gallery.md`](docs/failure-gallery.md) - 4 annotated live trajectories backed by [`results/v1.0.0/evidence_audit.json`](results/v1.0.0/evidence_audit.json)
 - [`results/v1.0.0/SUMMARY.md`](results/v1.0.0/SUMMARY.md) & [`results/v1.0.0/ABLATIONS.md`](results/v1.0.0/ABLATIONS.md) - Realized-FPR, cross-model, jitter, tie-seed, and protocol-deviation tables
 - [`docs/protocol.md`](docs/protocol.md) - Threat model, fixture-oracle scope, and documented protocol deviations

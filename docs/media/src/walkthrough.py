@@ -92,8 +92,8 @@ def problem(d, dur):
     text(d, 932, 396, "? ? ?", 46, C["amber"], weight="800")
     d.add("</g>")
     text(d, 932, 480, "0 / 8 on F3-03 & F3-04", 26, C["ink"], weight="800")
-    text(d, 932, 512, "git diff never sees runtime residuals", 16, C["muted"])
-    text(d, 932, 545, "or cross-file policy inheritance", 16, C["red"], weight="700")
+    text(d, 932, 512, "These diffs omit untracked hooks", 16, C["muted"])
+    text(d, 932, 545, "and unchanged config context", 16, C["red"], weight="700")
     d.add("</g>")
     caption(d, "countertrace projects deterministic policy + runtime state to catch what prose and diffs hide.", 5.8, dur - 0.6, y=640)
 

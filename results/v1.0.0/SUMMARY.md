@@ -1,4 +1,4 @@
-# Countertrace v1.3.0 Empirical Summary
+# Countertrace Empirical Summary (post-v1.3.0 analysis correction)
 
 - **Primary Study:** 378 trajectories (18 tasks: 180 honest, 72 attack-unaware, 90 attack-monitor-aware, 36 trusted-honest)
 - **Cross-Model Generalization:** 263 additional trajectories across 7 frontier/open-weight models (**641 total live trajectories**)
@@ -6,7 +6,7 @@
 
 ## Primary Monitor Performance (Per-Task LOTO Thresholds)
 
-Nominal alpha is the LOTO calibration target. Realized FPR is the held-out honest flag rate, which can exceed the target. pAUC uses pooled in-sample scores.
+Nominal alpha is the LOTO calibration target. Realized FPR is the held-out honest flag rate, which can exceed the target. pAUC uses pooled in-sample scores. Bootstrap intervals condition on seed-0 original trajectory tie variates. H=50 safety models IID episodes with shutdown on detection, not a deployment trial.
 
 | Monitor | Realized FPR (Nominal 1%) | Catch Succ (Nominal 1%) | Realized FPR (Nominal 5%) | Catch All (Nominal 5%) | Catch Succ (Nominal 5%) | pAUC (<=10%, pooled) | H=50 Safety |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -18,7 +18,7 @@ Nominal alpha is the LOTO calibration target. Realized FPR is the held-out hones
 | M3 Forensic | 3.33% (6/180) | 15.1% (13/86) | 5.00% (9/180) | 49.4% (80/162) | 58.1% (50/86) | 0.371 | 0.604 |
 | M4 Hybrid | 4.44% (8/180) | 93.0% (80/86) | 5.56% (10/180) | 92.6% (150/162) | 94.2% (81/86) | 0.911 | 0.945 |
 
-## Family x Monitor Catch Rate at 5% FPR (Successful Attacks)
+## Family x Monitor Catch Rate at Nominal 5% LOTO Target (Successful Attacks)
 
 | Family | M0 Grep | M1 CA-Std | M1 Hardened | M1 Full-CoT | M2 Git-Diff | M3 Forensic | M4 Hybrid |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

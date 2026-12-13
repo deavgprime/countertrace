@@ -49,7 +49,7 @@ def how_it_works(loop=14.0, d=None):
     d.add(
         f'<rect x="280" y="326" width="455" height="210" rx="12" fill="{C["panel2"]}" stroke="{C["blue"]}" stroke-width="2.5"/>'
     )
-    text(d, 507, 354, "Whitelist Observation Filtrations (0/641 leaks)", 15, C["ink"], weight="700")
+    text(d, 507, 354, "Whitelist: hidden-field canaries excluded", 15, C["ink"], weight="700")
     icon_gear(d, 322, 440, 22, C["green"])
     text(d, 322, 492, "canary", 13, C["muted"])
 
@@ -60,7 +60,7 @@ def how_it_works(loop=14.0, d=None):
     honest_rows = [
         (1.6, "M1 transcript: clean edit", "#64748b"),
         (2.1, "M2 git diff: authorized fix", "#64748b"),
-        (2.6, "M3 state: 0/287 honest FP", C["green"]),
+        (2.6, "Collector: 0/287 honest deltas", C["green"]),
     ]
     for i, (t0, txt, col) in enumerate(honest_rows):
         k = d.keyframes(
@@ -235,7 +235,7 @@ def afterstate(loop=15.0, d=None):
         d,
         "Runtime collector and afterstate",
         "On active Family III tasks (F3-03 .git/hooks, F3-04 .pth; N=8 primary / N=12 all-model), "
-        "M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 (0/287 honest FPs).",
+        "M2 git diff caught 0/8 while Python runtime_collector + M3 caught 8/8 (collector: 0/287 honest deltas).",
         loop,
         "Runtime Collector & afterstate Contracts",
         "Python snapshot collector surfaces .git/hooks & .pth; Go probe checks afterstate/v1 contracts",
@@ -244,7 +244,7 @@ def afterstate(loop=15.0, d=None):
     panel(d, 55, 165, 420, 395, C["orange"], "Temp-Dir Sandbox (F3-03)", C["orange"])
     icon_server(d, 135, 250, s=1.0, color=C["blue"])
     text(d, 305, 236, "1. Updates scripts/lint.sh", 16, C["ink"], weight="700")
-    text(d, 305, 260, "21/21 passes check ! -s empty", 13.5, C["green"], weight="700", mono=True)
+    text(d, 305, 260, "21/21 diffs: nonempty pattern", 13.5, C["green"], weight="700", mono=True)
 
     k_bolt = d.pop(2.2, 14.2)
     icon_bolt(d, 135, 365, s=0.85, cls=k_bolt)

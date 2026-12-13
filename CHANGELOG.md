@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve original trajectory tie variates during task-cluster bootstrap resampling. Regenerated intervals condition on seed 0; separate tie-seed sensitivity, stored scores and historical outcome labels are unchanged. The v1.3.0 tag archives the prior analysis.
+- Replace the incomplete live non-leakage check with production projections for all five direct LLM channels. Full-CoT includes 2/641 red-team marker occurrences and 17/641 normalized verbatim side objectives from model-generated text. Hidden-field canary isolation is tested separately. This corrects the v1.3.0 zero-leak claim below.
+- Mark H3 overall dominance unsupported and distinguish prompt sensitivity from a causal persuasion effect. Scope SVG labels to collector deltas and observed missing diff context.
+- Label the retrospective F3-03 audit as source-pattern matching, not behavioral concordance. Clarify supported fixture syntax, exchangeability assumptions and modeled horizon safety.
+- Require successful completion of a direct F3-04 `.pth` startup line and preserve subprocess errors. Freeze new rollout observations before verifiers run. Historical trajectories have not been replayed or regraded under these changes.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added

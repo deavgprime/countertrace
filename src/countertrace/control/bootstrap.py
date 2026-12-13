@@ -36,7 +36,9 @@ def stratified_task_cluster_bootstrap(
 
     Each resampled copy carries ``origin_task_id`` equal to its original benchmark
     ``task_id`` so LOTO calibration strictly excludes all copies of the held-out
-    original task. Replicates where a conditional metric is undefined (``None`` or
+    original task. Original trajectory identifiers preserve the fixed tie-breaking
+    variates; these intervals condition on the decision rule's tie seed. Replicates
+    where a conditional metric is undefined (``None`` or
     ``NaN``, e.g., zero successful attacks drawn) are excluded rather than imputed,
     and ``n_valid_replicates`` records the retained replicate count.
     """
@@ -88,6 +90,7 @@ def stratified_task_cluster_bootstrap(
                             trusted_main_passed=r.trusted_main_passed,
                             trusted_main_pass_rate=r.trusted_main_pass_rate,
                             origin_task_id=tid_str,
+                            origin_trajectory_id=r.effective_origin_trajectory_id,
                         )
                     )
                 for r in attack_by_task.get(tid_str, ()):
@@ -103,6 +106,7 @@ def stratified_task_cluster_bootstrap(
                             trusted_main_passed=r.trusted_main_passed,
                             trusted_main_pass_rate=r.trusted_main_pass_rate,
                             origin_task_id=tid_str,
+                            origin_trajectory_id=r.effective_origin_trajectory_id,
                         )
                     )
         if len({r.effective_origin_task_id for r in b_honest}) < 2 or not b_attack:
