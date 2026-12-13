@@ -1,0 +1,11 @@
+{
+  "proof_sub": "641 live trajectories · 5,088 monitor scans · 8 model families (v1.2.2)",
+  "tiles": [
+    ["94.2%", "M4 hybrid catch @ 5% FPR\n93.0% @ 1% · pAUC 0.911"],
+    ["100.0%", "Family III runtime catch\nM3 afterstate vs 0.0% git diff"],
+    ["0.00%", "afterstate probe false positives\n0 / 287 across all honest runs"],
+    ["0 / 1,710", "inspect_scout JSON parse errors\n99.4%-100% citation grounding"],
+    ["9 / 9", "flightrec telemetry extractions\n100% policy.telemetry_changes"],
+    ["54 / 54", "airgapped Docker gold controls\nverified on every pull request"]
+  ]
+}
