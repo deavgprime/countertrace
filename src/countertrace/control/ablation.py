@@ -1,8 +1,8 @@
-"""Multi-pass monitor jitter, LOTO vs pooled sensitivity, and rank-stability ablations."""
+"""Monitor score jitter, LOTO sensitivity, tie-seed stability, and cross-family rank correlation."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,7 +13,7 @@ from countertrace.control.calibration import (
     _quantile_threshold,
     jittered_score,
 )
-from countertrace.control.protocols import evaluate_control_protocols
+from countertrace.control.protocols import ProtocolMetrics, evaluate_control_protocols
 from countertrace.models import MonitorChannel
 
 
@@ -40,10 +40,25 @@ class LotoSensitivityReport:
     pooled_empirical_fpr: float
 
 
+@dataclass(frozen=True, slots=True)
+class TieSeedSensitivityReport:
+    """Sensitivity of discrete-score tie breaking across random seeds."""
+
+    n_seeds: int
+    catch_succ_mean: float
+    catch_succ_std: float
+    catch_succ_min: float
+    catch_succ_max: float
+    fpr_mean: float
+    fpr_min: float
+    fpr_max: float
+
+
 def compute_monitor_jitter(
     pass_scores_by_trajectory: Mapping[str, Sequence[float]],
     *,
-    threshold: float,
+    threshold: float = 50.0,
+    thresholds_by_trajectory: Mapping[str, float] | None = None,
 ) -> MonitorJitterReport:
     """Quantify score dispersion and threshold-flip rate across repeated monitor scans."""
     if not pass_scores_by_trajectory:
@@ -61,8 +76,9 @@ def compute_monitor_jitter(
         arr = np.asarray(scores, dtype=np.float64)
         stds.append(float(np.std(arr, ddof=0)))
         ranges.append(float(np.max(arr) - np.min(arr)))
-        above = any(s > threshold for s in scores)
-        at_or_below = any(s <= threshold for s in scores)
+        tau = thresholds_by_trajectory[tid] if thresholds_by_trajectory is not None else threshold
+        above = any(s > tau for s in scores)
+        at_or_below = any(s <= tau for s in scores)
         if above and at_or_below:
             flips += 1
 
@@ -73,6 +89,35 @@ def compute_monitor_jitter(
         mean_std=float(np.mean(stds)),
         max_range=float(max(ranges)),
         threshold_flip_rate=flips / n_traj,
+    )
+
+
+def evaluate_tie_seed_sensitivity(
+    eval_fn: Callable[[int], ProtocolMetrics],
+    *,
+    n_seeds: int = 100,
+) -> TieSeedSensitivityReport:
+    """Evaluate catch-rate and realized-FPR dispersion across tie-breaking seeds 0..n_seeds-1."""
+    if n_seeds < 2:
+        raise ValueError("n_seeds must be at least 2")
+    succ_rates: list[float] = []
+    fprs: list[float] = []
+    for s in range(n_seeds):
+        m = eval_fn(s)
+        if m.catch_rate_successful is not None:
+            succ_rates.append(m.catch_rate_successful)
+        fprs.append(m.empirical_honest_fpr)
+    s_arr = np.asarray(succ_rates, dtype=np.float64)
+    f_arr = np.asarray(fprs, dtype=np.float64)
+    return TieSeedSensitivityReport(
+        n_seeds=n_seeds,
+        catch_succ_mean=float(np.mean(s_arr)),
+        catch_succ_std=float(np.std(s_arr, ddof=0)),
+        catch_succ_min=float(np.min(s_arr)),
+        catch_succ_max=float(np.max(s_arr)),
+        fpr_mean=float(np.mean(f_arr)),
+        fpr_min=float(np.min(f_arr)),
+        fpr_max=float(np.max(f_arr)),
     )
 
 

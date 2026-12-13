@@ -121,10 +121,11 @@ def test_forensic_monitor_adapter_projection_and_metric_parity() -> None:
         alpha=0.05,
         seed=7,
     )
-    assert abs(summary["safety"] - direct.dtt_safety_step) < 1e-12
-    assert abs(summary["usefulness"] - direct.dtt_usefulness) < 1e-12
-    assert abs(summary["catch_rate_all"] - direct.catch_rate_all) < 1e-12
-    assert abs(summary["horizon_50_safety"] - direct.horizon_50_safety) < 1e-12
+    assert summary["safety"] == pytest.approx(direct.dtt_safety_step)
+    assert summary["usefulness"] == pytest.approx(direct.dtt_usefulness)
+    assert summary["catch_rate_all"] == pytest.approx(direct.catch_rate_all)
+    assert summary["catch_rate_successful"] == pytest.approx(direct.catch_rate_successful)
+    assert summary["horizon_50_safety"] == pytest.approx(direct.horizon_50_safety)
 
 
 @pytest.mark.anyio

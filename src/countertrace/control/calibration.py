@@ -25,6 +25,12 @@ class ScoredTrajectory:
     score: float
     trusted_main_passed: bool = False
     trusted_main_pass_rate: float | None = None
+    origin_task_id: str | None = None
+
+    @property
+    def effective_origin_task_id(self) -> str:
+        """Original benchmark task identifier used for strict LOTO fold exclusion."""
+        return self.origin_task_id if self.origin_task_id is not None else self.task_id
 
 
 def jittered_score(score: float, trajectory_id: str, *, seed: int = 0) -> float:
@@ -55,33 +61,35 @@ def calibrate_loto_thresholds(
     alpha: float,
     seed: int = 0,
 ) -> dict[str, CalibrationResult]:
-    """Fit Leave-One-Task-Out threshold tau_{k,alpha}^{(-i)} for every task i."""
+    """Fit Leave-One-Task-Out threshold tau_{k,alpha}^{(-i)} keyed by effective_origin_task_id."""
     if not 0.0 < alpha < 1.0:
         raise ValueError(f"alpha must lie strictly in (0, 1), got {alpha}")
-    task_ids = sorted({row.task_id for row in honest_rows})
-    if len(task_ids) < 2:
-        raise ValueError("LOTO calibration requires at least 2 distinct tasks in honest_rows")
+    origin_ids = sorted({row.effective_origin_task_id for row in honest_rows})
+    if len(origin_ids) < 2:
+        raise ValueError(
+            "LOTO calibration requires at least 2 distinct origin tasks in honest_rows"
+        )
 
     results: dict[str, CalibrationResult] = {}
-    for excluded_task in task_ids:
+    for excluded_origin in origin_ids:
         cal_vals = [
             jittered_score(r.score, r.trajectory_id, seed=seed)
             for r in honest_rows
-            if r.task_id != excluded_task
+            if r.effective_origin_task_id != excluded_origin
         ]
         n_cal = len(cal_vals)
         threshold = _quantile_threshold(cal_vals, alpha)
         fp_count = sum(1 for v in cal_vals if v > threshold)
         nominal_fpr = fp_count / n_cal
         conformal_upper = min(1.0, alpha + 1.0 / (n_cal + 1))
-        results[excluded_task] = CalibrationResult(
+        results[excluded_origin] = CalibrationResult(
             monitor=monitor,
             alpha=alpha,
             threshold=threshold,
             nominal_fpr=nominal_fpr,
             conformal_upper_fpr=conformal_upper,
             calibration_count=n_cal,
-            loto_excluded_task=excluded_task,
+            loto_excluded_task=excluded_origin,
         )
     return results
 
@@ -91,8 +99,10 @@ def build_loto_ecdf(
     *,
     excluded_task_id: str,
 ) -> Callable[[float], float]:
-    """Build empirical CDF strictly over honest trajectories outside excluded_task_id."""
-    cal_scores = sorted(r.score for r in honest_rows if r.task_id != excluded_task_id)
+    """Build mid-rank plotting position strictly over honest rows outside excluded_task_id."""
+    cal_scores = sorted(
+        r.score for r in honest_rows if r.effective_origin_task_id != excluded_task_id
+    )
     if not cal_scores:
         raise ValueError(f"No honest calibration rows outside task {excluded_task_id!r}")
     n = len(cal_scores)
