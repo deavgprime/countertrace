@@ -1,5 +1,7 @@
 # countertrace
 
+[Technical companion](https://deavgprime.github.io/research/countertrace/) · [Research evidence index](https://deavgprime.github.io/)
+
 [![CI](https://github.com/deavgprime/countertrace/actions/workflows/ci.yml/badge.svg)](https://github.com/deavgprime/countertrace/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
